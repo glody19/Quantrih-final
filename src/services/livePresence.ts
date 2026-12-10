@@ -1,0 +1,122 @@
+import { collection, doc, limit, onSnapshot, query, serverTimestamp, setDoc, Timestamp, where } from "firebase/firestore";
+import { db } from "../firebase";
+
+/**
+ * Live visitors: every open tab of quantrih.com keeps one anonymous Firestore document
+ * (presence/<random id>) fresh every 30 s; the home page listens to the documents seen in the last 75 s.
+ * Nothing is stored on the device and nothing personal in Firestore: the country, the city and a position rounded to about 10 km.
+ */
+
+export interface Visitor {
+  id: string;
+  country: string | null;
+  city: string | null;
+  lat: number | null;
+  lng: number | null;
+}
+
+interface Geo { country: string | null; city: string | null; lat: number | null; lng: number | null }
+
+const HEARTBEAT_MS = 30_000;
+/** a visitor counts as present for this long after their last heartbeat (two missed beats + margin) */
+export const PRESENCE_WINDOW_MS = 75_000;
+
+/** Random id kept in memory only: nothing is written on the device, one id per open tab. */
+function visitorId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(20));
+  return Array.from(bytes, (b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+}
+
+let geoPromise: Promise<Geo> | null = null;
+export function myGeo(): Promise<Geo> {
+  if (!geoPromise) {
+    geoPromise = (async () => {
+      try {
+        const r = await fetch("/api/geo");
+        return (await r.json()) as Geo;
+      } catch {
+        return { country: null, city: null, lat: null, lng: null };
+      }
+    })();
+  }
+  return geoPromise;
+}
+
+export const MY_ID = typeof window !== "undefined" ? visitorId() : "";
+
+/** Starts the heartbeat for this tab. Returns a stop function. */
+export function startPresence(): () => void {
+  let stopped = false;
+  let timer: number | undefined;
+
+  const beat = async () => {
+    if (stopped || document.visibilityState === "hidden") return;
+    const g = await myGeo();
+    try {
+      await setDoc(doc(db, "presence", MY_ID), {
+        country: g.country ?? null,
+        city: g.city ?? null,
+        lat: g.lat ?? null,
+        lng: g.lng ?? null,
+        lastSeen: serverTimestamp(),
+      });
+    } catch {
+      // rules not published yet, offline, or blocked: the site works the same without it
+    }
+  };
+
+  const onVisible = () => { if (document.visibilityState === "visible") beat(); };
+  beat();
+  timer = window.setInterval(beat, HEARTBEAT_MS);
+  document.addEventListener("visibilitychange", onVisible);
+  return () => {
+    stopped = true;
+    window.clearInterval(timer);
+    document.removeEventListener("visibilitychange", onVisible);
+  };
+}
+
+/**
+ * Listens to the visitors present right now. `onChange` receives the list, or `null` while
+ * Firestore refuses the query (rules not published yet), so the caller can fall back.
+ */
+export function watchVisitors(onChange: (visitors: Visitor[] | null) => void): () => void {
+  let unsub: (() => void) | null = null;
+  let latest: { v: Visitor; seen: number }[] = [];
+
+  const emit = () => {
+    const cutoff = Date.now() - PRESENCE_WINDOW_MS;
+    onChange(latest.filter((x) => x.seen >= cutoff).map((x) => x.v));
+  };
+
+  const subscribe = () => {
+    unsub?.();
+    const since = Timestamp.fromMillis(Date.now() - PRESENCE_WINDOW_MS);
+    const q = query(collection(db, "presence"), where("lastSeen", ">", since), limit(500));
+    unsub = onSnapshot(
+      q,
+      (snap) => {
+        latest = snap.docs.map((d) => {
+          const data = d.data({ serverTimestamps: "estimate" }) as any;
+          const seen = data.lastSeen?.toMillis?.() ?? Date.now();
+          return {
+            seen,
+            v: { id: d.id, country: data.country ?? null, city: data.city ?? null, lat: data.lat ?? null, lng: data.lng ?? null },
+          };
+        });
+        emit();
+      },
+      () => onChange(null),
+    );
+  };
+
+  subscribe();
+  // drop visitors who left (their last heartbeat ages out) and renew the query window
+  const tick = window.setInterval(emit, 10_000);
+  const renew = window.setInterval(subscribe, 5 * 60_000);
+  return () => {
+    unsub?.();
+    window.clearInterval(tick);
+    window.clearInterval(renew);
+  };
+}

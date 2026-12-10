@@ -107,6 +107,20 @@ service cloud.firestore {
       }
     }
     
+    // Live visitors on the home page: one anonymous document per browser, refreshed every 30 s.
+    // Only a country, a city and a rounded position: no IP, no account, nothing personal.
+    match /presence/{visitorId} {
+      allow get: if true;
+      allow list: if request.query.limit <= 500;
+      allow create, update: if isValidId(visitorId) && visitorId.size() >= 16 &&
+        incoming().keys().hasOnly(['country', 'city', 'lat', 'lng', 'lastSeen']) &&
+        incoming().lastSeen == request.time &&
+        (incoming().country == null || (incoming().country is string && incoming().country.size() == 2)) &&
+        (incoming().city == null || (incoming().city is string && incoming().city.size() <= 80)) &&
+        (incoming().lat == null || (incoming().lat is number && incoming().lat >= -90 && incoming().lat <= 90)) &&
+        (incoming().lng == null || (incoming().lng is number && incoming().lng >= -180 && incoming().lng <= 180));
+    }
+
     match /admins/{adminId} {
       allow read: if isSignedIn();
     }
