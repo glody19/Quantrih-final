@@ -84,3 +84,26 @@ export function makeCandles(n: number, seed: number, drift = 0.004): Candle[] {
   }
   return out;
 }
+
+export interface Box { x: number; y: number; w: number; h: number }
+
+/**
+ * Greedy label placement: each box tries its own spot, then spots shifted up/down/sideways,
+ * and takes the first one that stays inside `bounds` and overlaps no box already placed.
+ * Returns null for a box that finds no room (its label is then skipped).
+ */
+export function placeBoxes(boxes: Box[], bounds: Box, gap = 4): (Box | null)[] {
+  const placed: Box[] = [];
+  const hit = (a: Box) => placed.some((b) => a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap);
+  const inside = (a: Box) => a.x >= bounds.x && a.y >= bounds.y && a.x + a.w <= bounds.x + bounds.w && a.y + a.h <= bounds.y + bounds.h;
+  return boxes.map((b) => {
+    const steps = [0, -1, 1, -2, 2, -3, 3, -4, 4];
+    for (const sx of [0, -0.6, 0.6]) {
+      for (const sy of steps) {
+        const c = { ...b, x: b.x + sx * b.w, y: b.y + sy * (b.h + gap) };
+        if (inside(c) && !hit(c)) { placed.push(c); return c; }
+      }
+    }
+    return null;
+  });
+}

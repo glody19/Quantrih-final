@@ -1,4 +1,4 @@
-import { collection, doc, limit, onSnapshot, query, serverTimestamp, setDoc, Timestamp, where } from "firebase/firestore";
+import { collection, doc, increment, limit, onSnapshot, query, serverTimestamp, setDoc, Timestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "../firebase";
 
 /**
@@ -119,4 +119,29 @@ export function watchVisitors(onChange: (visitors: Visitor[] | null) => void): (
     window.clearInterval(tick);
     window.clearInterval(renew);
   };
+}
+
+/** Firestore document of the current month's analyses, e.g. stats/analyses-2026-12 */
+function monthDoc() {
+  const d = new Date();
+  return doc(db, "stats", `analyses-${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`);
+}
+
+/** One analysis run (backtest, Monte Carlo, optimisation...): adds 1 to this month's total. */
+export async function countAnalysis(): Promise<void> {
+  const ref = monthDoc();
+  try {
+    await updateDoc(ref, { total: increment(1) });
+  } catch {
+    try { await setDoc(ref, { total: 1 }); } catch { /* rules refuse or offline: nothing to do */ }
+  }
+}
+
+/** Real number of analyses run this month, live; `null` while unknown. */
+export function watchMonthAnalyses(onChange: (n: number | null) => void): () => void {
+  return onSnapshot(
+    monthDoc(),
+    (snap) => { const n = snap.data()?.total; onChange(typeof n === "number" ? n : 0); },
+    () => onChange(null),
+  );
 }

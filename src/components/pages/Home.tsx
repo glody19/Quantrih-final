@@ -441,7 +441,7 @@ export function Home({ onGoPage }: { onGoPage: (id: string) => void }) {
       </ZoomSection>
 
       {/* ── Live visitors: counter and world map ── */}
-      <LiveVisitorsSection fr={fr} variant="globe" />
+      <LiveVisitorsSection fr={fr} variant="atlas" />
 
       {/* ── Where to invest and Plans: each on the same three-step navy gradient ── */}
       <ZoomSection style={NAVY_TRIPLE} className="relative w-full pt-20 lg:pt-28 pb-16 overflow-hidden">

@@ -48,7 +48,7 @@ const TOOL_PAGES = new Set([
 ]);
 
 export default function App() {
-  // live visitors counter on the home page: every open tab says "I am here" every 30 s
+  // live visitors map on the home page: every open tab says "I am here" every 30 s
   useEffect(() => startPresence(), []);
 
   useEffect(() => {
