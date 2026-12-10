@@ -57,7 +57,6 @@ export function Footer({ onNavigate }: FooterProps) {
       links: [
         { label: tx("Privacy policy", "Confidentialité"), page: 'privacy' },
         { label: tx("Cookies policy", "Cookies"), page: 'cookies' },
-        { label: tx("Sitemap", "Plan du site"), page: 'sitemap' },
       ],
     },
   ];

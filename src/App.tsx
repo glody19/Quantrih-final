@@ -39,6 +39,7 @@ import { ASSET_DATA } from "./constants";
 import { Activity } from "lucide-react";
 import { QuantrihLogo } from "./components/ui/Logo";
 import { findSeoRoute, SITE_URL } from "./seo/routes";
+import { countVisit, startPresence } from "./services/livePresence";
 
 import { pickLang } from "./i18n";
 // Analysis tools get a plain white background and larger text (see .tool-page in index.css).
@@ -48,6 +49,9 @@ const TOOL_PAGES = new Set([
 ]);
 
 export default function App() {
+  // live visitors map on the home page: every open tab says "I am here" every 30 s, and each visit is counted once per country and month
+  useEffect(() => { countVisit(); return startPresence(); }, []);
+
   useEffect(() => {
     // Attempt to load live asset config from server, but don't block render
     const loadAssets = async () => {

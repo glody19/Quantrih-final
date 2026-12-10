@@ -178,6 +178,32 @@ export function createApp() {
     next();
   });
 
+  // Approximate location of the visitor, for the live visitors map on the home page.
+  // Vercel resolves it from the IP at the edge; the IP itself is never returned nor stored.
+  app.get('/api/geo', (req, res) => {
+    const h = (name: string) => {
+      const v = req.headers[name];
+      return typeof v === "string" && v ? v : null;
+    };
+    const num = (v: string | null, max: number) => {
+      const n = v == null ? NaN : Number(v);
+      // one decimal (about 10 km): enough for a dot on a world map, not a street address
+      return Number.isFinite(n) && Math.abs(n) <= max ? Math.round(n * 10) / 10 : null;
+    };
+    let city = h("x-vercel-ip-city");
+    try { if (city) city = decodeURIComponent(city); } catch { /* keep the raw value */ }
+    const country = h("x-vercel-ip-country");
+    const region = h("x-vercel-ip-country-region"); // ISO 3166-2 subdivision, e.g. "TX" for Texas
+    res.set("Cache-Control", "private, no-store");
+    res.json({
+      country: country && /^[A-Z]{2}$/.test(country) ? country : null,
+      region: region && /^[A-Z0-9]{1,3}$/.test(region) ? region : null,
+      city: city ? city.slice(0, 80) : null,
+      lat: num(h("x-vercel-ip-latitude"), 90),
+      lng: num(h("x-vercel-ip-longitude"), 180),
+    });
+  });
+
   // === NEW API ROUTES (CHANTIERS 2, 3, 4) ===
 
   // System Configuration Data

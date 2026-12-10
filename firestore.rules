@@ -107,6 +107,37 @@ service cloud.firestore {
       }
     }
     
+    // Live visitors on the home page: one anonymous document per browser, refreshed every 30 s.
+    // Only a country, a city and a rounded position: no IP, no account, nothing personal.
+    match /presence/{visitorId} {
+      allow get: if true;
+      allow list: if request.query.limit <= 500;
+      allow create, update: if isValidId(visitorId) && visitorId.size() >= 16 &&
+        incoming().keys().hasOnly(['country', 'region', 'city', 'lat', 'lng', 'lastSeen']) &&
+        (incoming().region == null || (incoming().region is string && incoming().region.size() <= 3)) &&
+        incoming().lastSeen == request.time &&
+        (incoming().country == null || (incoming().country is string && incoming().country.size() == 2)) &&
+        (incoming().city == null || (incoming().city is string && incoming().city.size() <= 80)) &&
+        (incoming().lat == null || (incoming().lat is number && incoming().lat >= -90 && incoming().lat <= 90)) &&
+        (incoming().lng == null || (incoming().lng is number && incoming().lng >= -180 && incoming().lng <= 180));
+    }
+
+    // Counters shown on the home page, all public and append-only (each write may only add 1):
+    // - stats/analyses-YYYY-MM { total }: clicks on a "Run" button this month
+    // - stats/v-YYYY-MM-CC { total, month, country }: visits this month from country CC
+    match /stats/{statId} {
+      function isAnalyses() { return statId.matches('^analyses-[0-9]{4}-[0-9]{2}$'); }
+      function isVisits() { return statId.matches('^v-[0-9]{4}-[0-9]{2}-[A-Z]{2}$'); }
+      allow get: if isAnalyses() || isVisits();
+      allow list: if request.query.limit <= 300;
+      allow create: if (isAnalyses() && incoming().keys().hasOnly(['total']) && incoming().total == 1) ||
+        (isVisits() && incoming().keys().hasOnly(['total', 'month', 'country']) && incoming().total == 1 &&
+          incoming().month is string && incoming().country is string &&
+          statId == 'v-' + incoming().month + '-' + incoming().country);
+      allow update: if (isAnalyses() && incoming().keys().hasOnly(['total']) && incoming().total == existing().total + 1) ||
+        (isVisits() && incoming().diff(existing()).affectedKeys().hasOnly(['total']) && incoming().total == existing().total + 1);
+    }
+
     match /admins/{adminId} {
       allow read: if isSignedIn();
     }

@@ -38,7 +38,7 @@ const fmtPct = (v: number, lang: Lang, d = 1) => {
   const s = Math.abs(v).toFixed(d);
   return txf("{0}%", "{1} %", s, s.replace(".", ","));
 };
-const fmtNum = (v: number, lang: Lang, d = 2) => (lang === "fr" ? v.toFixed(d).replace(".", ",") : v.toFixed(d));
+const fmtNum = (v: number, lang: Lang, d = 2) => (pickLang({ en: v.toFixed(d), fr: v.toFixed(d).replace(".", ",") }));
 const monthLabel = (ym: string, lang: Lang) => {
   const [y, m] = ym.split("-").map(Number);
   return `${pickLang({ en: MONTHS_EN, fr: MONTHS_FR })[m - 1]} ${y}`;

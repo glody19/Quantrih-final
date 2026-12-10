@@ -12,6 +12,7 @@ import { IpoNews } from "../home/IpoNews";
 import { FiberBackground } from "../home/FiberBackground";
 import { LazyPortfolios } from "./LazyPortfolios";
 import { RelativeCompare } from "../home/RelativeCompare";
+import { LiveVisitorsSection } from "../home/live/LiveVisitors";
 
 import { tx, pickLang } from "../../i18n";
 // ───────────────────────────── backgrounds (hybrid by section) ─────────────────────────────
@@ -437,6 +438,9 @@ export function Home({ onGoPage }: { onGoPage: (id: string) => void }) {
           <div className="min-w-0 order-4"><IpoNews fr={fr} stacked /></div>
         </div>
       </ZoomSection>
+
+      {/* ── Live visitors: counter and world map ── */}
+      <LiveVisitorsSection fr={fr} onGoPage={onGoPage} />
 
       {/* ── Where to invest and Plans: each on the same three-step navy gradient ── */}
       <ZoomSection style={NAVY_TRIPLE} className="relative w-full pt-20 lg:pt-28 pb-16 overflow-hidden">

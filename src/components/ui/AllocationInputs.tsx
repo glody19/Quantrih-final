@@ -1,4 +1,5 @@
 import React from "react";
+import { countAnalysis } from "../../services/livePresence";
 import { Play, Search, Link2, Check } from "lucide-react";
 import { buildShareUrl } from "../../lib/shareLink";
 import { toUcits, hasUsEtf } from "../../data/ucitsEquivalents";
@@ -57,7 +58,7 @@ export function RunButton({ onClick, running, label, runningLabel, disabled, cla
   return (
     <motion.button
       type="button"
-      onClick={onClick}
+      onClick={() => { countAnalysis(); onClick(); }}
       disabled={running || disabled}
       whileHover={{ y: -1 }}
       whileTap={{ scale: 0.97 }}

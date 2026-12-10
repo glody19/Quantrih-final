@@ -16,9 +16,9 @@ const money = (v: number, lang: Lang, currency: string) =>
   new Intl.NumberFormat(intlLocale(), { style: "currency", currency, maximumFractionDigits: 0 }).format(v);
 const pct = (v: number, lang: Lang, d = 1) => {
   const s = (v * 100).toFixed(d);
-  return (lang === "fr" ? s.replace(".", ",") : s) + (tx("%", " %"));
+  return (pickLang({ en: s, fr: s.replace(".", ",") })) + (tx("%", " %"));
 };
-const num = (v: number, lang: Lang, d = 2) => (lang === "fr" ? v.toFixed(d).replace(".", ",") : v.toFixed(d));
+const num = (v: number, lang: Lang, d = 2) => (pickLang({ en: v.toFixed(d), fr: v.toFixed(d).replace(".", ",") }));
 
 const NO_FEES: Partial<BacktestOptions> = { annualFeeRate: 0, transactionFeeAmount: 0, tradingCostRate: 0 };
 
