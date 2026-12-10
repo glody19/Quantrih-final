@@ -193,9 +193,11 @@ export function createApp() {
     let city = h("x-vercel-ip-city");
     try { if (city) city = decodeURIComponent(city); } catch { /* keep the raw value */ }
     const country = h("x-vercel-ip-country");
+    const region = h("x-vercel-ip-country-region"); // ISO 3166-2 subdivision, e.g. "TX" for Texas
     res.set("Cache-Control", "private, no-store");
     res.json({
       country: country && /^[A-Z]{2}$/.test(country) ? country : null,
+      region: region && /^[A-Z0-9]{1,3}$/.test(region) ? region : null,
       city: city ? city.slice(0, 80) : null,
       lat: num(h("x-vercel-ip-latitude"), 90),
       lng: num(h("x-vercel-ip-longitude"), 180),

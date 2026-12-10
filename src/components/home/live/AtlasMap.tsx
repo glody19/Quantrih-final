@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { geoGraticule10, geoInterpolate, geoNaturalEarth1, geoPath } from "d3-geo";
-import { useWorld, visitorCountryIds } from "./world";
+import { US_STATES, useWorld, visitorCountryIds } from "./world";
 import { placeBoxes } from "./canvasLoop";
 import { MarketHours } from "./MarketHours";
 import { HUB, MY_ID } from "./useLiveVisitors";
@@ -17,14 +17,14 @@ const W = 960;
 const H = 500;
 const BLUE = "#2563EB";
 
-export interface Place { key: string; lat: number; lng: number; count: number; mine: boolean; city: string | null; country: string | null }
+export interface Place { key: string; lat: number; lng: number; count: number; mine: boolean; city: string | null; country: string | null; region: string | null }
 
 export function groupPlaces(visitors: Visitor[]): Place[] {
   const m = new Map<string, Place>();
   for (const v of visitors) {
     if (v.lat == null || v.lng == null) continue;
     const key = `${Math.round(v.lat / 2)}:${Math.round(v.lng / 2)}`;
-    const p = m.get(key) ?? { key, lat: v.lat, lng: v.lng, count: 0, mine: false, city: v.city, country: v.country };
+    const p = m.get(key) ?? { key, lat: v.lat, lng: v.lng, count: 0, mine: false, city: v.city, country: v.country, region: v.region ?? null };
     p.count++;
     if (v.id === MY_ID) p.mine = true;
     m.set(key, p);
@@ -48,11 +48,15 @@ export function AtlasMap({ visitors, fr, regionName }: { visitors: Visitor[]; fr
       countries: world.countries.map((f) => ({ id: String(f.id), d: path(f) ?? "" })),
       borders: path(world.borders) ?? "",
       graticule: path(geoGraticule10()) ?? "",
+      states: world.states.map((f) => ({ name: f.properties.name, d: path(f) ?? "", c: path.centroid(f), area: path.area(f) })),
+      stateBorders: path(world.stateBorders) ?? "",
     };
   }, [world, path]);
 
   const places = useMemo(() => groupPlaces(visitors), [visitors]);
   const lit = useMemo(() => visitorCountryIds(visitors.map((v) => v.country)), [visitors]);
+  // US states with a visitor, by name
+  const litStates = useMemo(() => new Set(visitors.filter((v) => v.country === "US" && v.region && US_STATES[v.region]).map((v) => US_STATES[v.region!])), [visitors]);
   const hub = projection([HUB.lng, HUB.lat]) ?? [0, 0];
 
   // zoom targets: the regions with the most visitors (Europe and North America when nobody is there yet)
@@ -118,12 +122,21 @@ export function AtlasMap({ visitors, fr, regionName }: { visitors: Visitor[]; fr
               <path key={c.id + c.d.length} d={c.d} fill={lit.has(c.id) ? "#DBEAFE" : "#EDF1F6"} stroke={lit.has(c.id) ? "#93C5FD" : "none"} strokeWidth={0.8} vectorEffect="non-scaling-stroke" />
             ))}
             <path d={base.borders} fill="none" stroke="#FFFFFF" strokeWidth={0.8} vectorEffect="non-scaling-stroke" />
+            {/* the United States, state by state */}
+            {base.states.filter((st) => litStates.has(st.name)).map((st) => (
+              <path key={"s" + st.name} d={st.d} fill="#BFDBFE" />
+            ))}
+            <path d={base.stateBorders} fill="none" stroke="#FFFFFF" strokeWidth={0.5} vectorEffect="non-scaling-stroke" />
             {/* lit countries breathe */}
-            {base.countries.filter((c) => lit.has(c.id)).map((c, i) => (
+            {base.countries.filter((c) => lit.has(c.id) && c.id !== "840").map((c, i) => (
               <motion.path key={"g" + c.id} d={c.d} fill={BLUE} animate={{ opacity: [0.04, 0.22, 0.04] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: (i % 4) * 0.5 }} />
             ))}
+            {/* in the US, only the visitors' states breathe */}
+            {base.states.filter((st) => litStates.has(st.name)).map((st, i) => (
+              <motion.path key={"gs" + st.name} d={st.d} fill={BLUE} animate={{ opacity: [0.06, 0.3, 0.06] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: (i % 4) * 0.5 }} />
+            ))}
           </motion.g>
-  ), [base, lit]);
+  ), [base, lit, litStates]);
 
   return (
     <div className="relative">
@@ -176,7 +189,7 @@ export function AtlasMap({ visitors, fr, regionName }: { visitors: Visitor[]; fr
         </AnimatePresence>
 
         <AnimatePresence>
-          {!zoom && labels.map(({ p, box }, i) => {
+          {!zoom && k < 1.03 && labels.map(({ p, box }, i) => {
             if (!box) return null;
             const ax = Math.max(box.x, Math.min(box.x + box.w, p.x));
             const ay = p.y < box.y ? box.y : p.y > box.y + box.h ? box.y + box.h : box.y + box.h / 2;
@@ -191,7 +204,7 @@ export function AtlasMap({ visitors, fr, regionName }: { visitors: Visitor[]; fr
                   {(p.city ?? (p.country ? regionName(p.country) : "")).slice(0, 18)}
                 </text>
                 <text x={box.x + 9} y={box.y + 24} fontSize={9} fill="#64748B">
-                  {p.country ? regionName(p.country).slice(0, 15) : ""} · {p.count} {fr ? (p.count > 1 ? "connectés" : "connecté") : "online"}
+                  {(p.country === "US" && p.region && US_STATES[p.region] ? US_STATES[p.region] : p.country ? regionName(p.country) : "").slice(0, 15)} · {p.count} {fr ? (p.count > 1 ? "connectés" : "connecté") : "online"}
                 </text>
               </motion.g>
             );
@@ -203,6 +216,23 @@ export function AtlasMap({ visitors, fr, regionName }: { visitors: Visitor[]; fr
           <rect x={-4} y={-4} width={8} height={8} rx={1.5} fill="#0F172A" transform="rotate(45)" />
           <text x={9} y={-8} fontSize={10} fontWeight={700} fill="#0F172A" style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>Quantrih</text>
         </g>
+
+        {/* state names while zoomed on North America: codes for all, full name for the visitors' states */}
+        <AnimatePresence>
+          {zoom?.id === "na" && base && (
+            <motion.g key="states" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.3 } }} transition={{ duration: 0.8, delay: 1.4 }}>
+              {base.states.filter((st) => st.area > 4 && Number.isFinite(st.c[0])).map((st) => {
+                const on = litStates.has(st.name);
+                const code = STATE_CODE[st.name] ?? "";
+                return (
+                  <text key={st.name} x={st.c[0]} y={st.c[1]} textAnchor="middle" dominantBaseline="middle" fontSize={(on ? 11 : 8) / k} fontWeight={on ? 700 : 600} fill={on ? "#1D4ED8" : "#94A3B8"} style={on ? { paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 / k } : undefined}>
+                    {on ? st.name : code}
+                  </text>
+                );
+              })}
+            </motion.g>
+          )}
+        </AnimatePresence>
 
         {/* region name while zoomed */}
         <AnimatePresence>
@@ -236,3 +266,5 @@ const REGION_NAMES: Record<string, [string, string]> = {
   sa: ["Amérique du Sud", "South America"],
   oc: ["Océanie", "Oceania"],
 };
+
+const STATE_CODE: Record<string, string> = Object.fromEntries(Object.entries(US_STATES).map(([code, name]) => [name, code]));

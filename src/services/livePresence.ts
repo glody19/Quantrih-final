@@ -10,12 +10,14 @@ import { db } from "../firebase";
 export interface Visitor {
   id: string;
   country: string | null;
+  /** subdivision code (US state, Canadian province...), when known */
+  region?: string | null;
   city: string | null;
   lat: number | null;
   lng: number | null;
 }
 
-interface Geo { country: string | null; city: string | null; lat: number | null; lng: number | null }
+interface Geo { country: string | null; region?: string | null; city: string | null; lat: number | null; lng: number | null }
 
 const HEARTBEAT_MS = 30_000;
 /** a visitor counts as present for this long after their last heartbeat (two missed beats + margin) */
@@ -35,7 +37,7 @@ export function myGeo(): Promise<Geo> {
         const r = await fetch("/api/geo");
         return (await r.json()) as Geo;
       } catch {
-        return { country: null, city: null, lat: null, lng: null };
+        return { country: null, region: null, city: null, lat: null, lng: null };
       }
     })();
   }
@@ -55,6 +57,7 @@ export function startPresence(): () => void {
     try {
       await setDoc(doc(db, "presence", MY_ID), {
         country: g.country ?? null,
+        region: g.region ?? null,
         city: g.city ?? null,
         lat: g.lat ?? null,
         lng: g.lng ?? null,
@@ -101,7 +104,7 @@ export function watchVisitors(onChange: (visitors: Visitor[] | null) => void): (
           const seen = data.lastSeen?.toMillis?.() ?? Date.now();
           return {
             seen,
-            v: { id: d.id, country: data.country ?? null, city: data.city ?? null, lat: data.lat ?? null, lng: data.lng ?? null },
+            v: { id: d.id, country: data.country ?? null, region: data.region ?? null, city: data.city ?? null, lat: data.lat ?? null, lng: data.lng ?? null },
           };
         });
         emit();

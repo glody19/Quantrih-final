@@ -113,7 +113,8 @@ service cloud.firestore {
       allow get: if true;
       allow list: if request.query.limit <= 500;
       allow create, update: if isValidId(visitorId) && visitorId.size() >= 16 &&
-        incoming().keys().hasOnly(['country', 'city', 'lat', 'lng', 'lastSeen']) &&
+        incoming().keys().hasOnly(['country', 'region', 'city', 'lat', 'lng', 'lastSeen']) &&
+        (incoming().region == null || (incoming().region is string && incoming().region.size() <= 3)) &&
         incoming().lastSeen == request.time &&
         (incoming().country == null || (incoming().country is string && incoming().country.size() == 2)) &&
         (incoming().city == null || (incoming().city is string && incoming().city.size() <= 80)) &&
