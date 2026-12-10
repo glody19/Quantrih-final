@@ -269,11 +269,6 @@ export function Pricing({ onNavigate }: { onNavigate: (page: string) => void }) 
             return (
               <motion.div key={id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.1 * i }}
                 className={cn("relative rounded-2xl bg-white", featured ? "ring-2 ring-slate-900 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.45)]" : "ring-1 ring-slate-200")}>
-                {featured && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 text-[11px] font-bold uppercase tracking-[0.12em] px-3 py-1 rounded-full bg-slate-900 text-white whitespace-nowrap">
-                    {p.tag}
-                  </span>
-                )}
                 <div className="h-full flex flex-col rounded-2xl overflow-hidden">
                   <div className="relative px-6 pt-7 pb-5 border-b border-slate-100">
                     <div className="relative flex items-center justify-between gap-2">
