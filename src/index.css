@@ -473,6 +473,7 @@ html:lang(ja) {
   --font-display: "Inter", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
   --font-serif: "Inter", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
   line-break: strict;
+  word-break: auto-phrase; /* Chrome: breaks Japanese between phrases, not inside words */
 }
 html:lang(hi) {
   --font-sans: "Inter", "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;

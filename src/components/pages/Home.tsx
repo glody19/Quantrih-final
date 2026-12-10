@@ -252,7 +252,7 @@ export function Home({ onGoPage }: { onGoPage: (id: string) => void }) {
               transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 3 }}
               className="font-sans text-4xl sm:text-5xl lg:text-[56px] font-medium leading-tight tracking-tight mt-6 text-[#A9C8EA]"
             >
-              <DropIn text={t("home.hero.title2") + "."} delay={1.6} />
+              <DropIn text={t("home.hero.title2") + (language === "ja" ? "。" : ".")} delay={1.6} />
             </motion.h2>
             <motion.p
               initial={{ y: -60, opacity: 0 }}
