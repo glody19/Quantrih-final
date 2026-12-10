@@ -51,6 +51,7 @@ import { CompareWorkspace } from '../account/CompareWorkspace';
 import { ReportStudio } from '../account/ReportStudio';
 import { PlanPanel } from '../account/PlanPanel';
 
+import { tx, txf, pickLang, intlLocale } from "../../i18n";
 const profileLabels: Record<string, Record<string, string>> = {
   en: {
     accountSettings: "Account settings",
@@ -270,7 +271,7 @@ export function Profile({ onBack }: { onBack: () => void }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { language, setLanguage } = useTranslation();
-  const t = profileLabels[language] || profileLabels['en'];
+  const t = pickLang(profileLabels, language) || profileLabels['en'];
   const isEn = language === 'en';
   
   // Basic states
@@ -617,7 +618,7 @@ export function Profile({ onBack }: { onBack: () => void }) {
       const url = await resizeImage(f, 384, 'image/jpeg');
       setPhotoURLState(url);
       await setDoc(doc(db, `users/${user.uid}`), { photoURL: url, updatedAt: serverTimestamp() }, { merge: true });
-      setMessage({ text: isFr ? 'Photo de profil mise à jour.' : 'Profile photo updated.', type: 'success' });
+      setMessage({ text: tx("Profile photo updated.", "Photo de profil mise à jour."), type: 'success' });
     } catch {
       setMessage({ text: t.failedReadImg, type: 'error' });
     }
@@ -666,9 +667,9 @@ export function Profile({ onBack }: { onBack: () => void }) {
     savePrefs(next);
     if (user) {
       try { await setDoc(doc(db, `users/${user.uid}`), { preferences: next }, { merge: true }); }
-      catch { setMessage({ text: isFr ? "Préférence appliquée sur cet appareil, mais non enregistrée sur le compte." : "Preference applied on this device but not saved to your account.", type: 'error' }); return; }
+      catch { setMessage({ text: tx("Preference applied on this device but not saved to your account.", "Préférence appliquée sur cet appareil, mais non enregistrée sur le compte."), type: 'error' }); return; }
     }
-    setMessage({ text: isFr ? "Préférence enregistrée." : "Preference saved.", type: 'success' });
+    setMessage({ text: tx("Preference saved.", "Préférence enregistrée."), type: 'success' });
   };
   // Download everything we hold about the user: profile, preferences, saved analyses, virtual portfolio
   const exportData = async () => {
@@ -717,21 +718,21 @@ export function Profile({ onBack }: { onBack: () => void }) {
   }
 
   const navGroups: { title: string; items: { id: Section; label: string; icon: React.ReactNode }[] }[] = [
-    { title: isFr ? 'Paramètres utilisateur' : 'User settings', items: [
-      { id: 'overview', label: isFr ? "Vue d'ensemble" : 'Overview', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { title: tx("User settings", "Paramètres utilisateur"), items: [
+      { id: 'overview', label: tx("Overview", "Vue d'ensemble"), icon: <LayoutDashboard className="w-4 h-4" /> },
       { id: 'account', label: L2.account, icon: <User className="w-4 h-4" /> },
       { id: 'security', label: L2.security, icon: <Shield className="w-4 h-4" /> },
     ] },
-    { title: isFr ? 'Mes analyses' : 'My analyses', items: [
-      { id: 'saved', label: isFr ? 'Mes backtests' : 'My backtests', icon: <FolderOpen className="w-4 h-4" /> },
-      { id: 'compare', label: isFr ? 'Comparer' : 'Compare', icon: <GitCompare className="w-4 h-4" /> },
-      { id: 'reports', label: isFr ? 'Rapports PDF' : 'PDF reports', icon: <FileText className="w-4 h-4" /> },
+    { title: tx("My analyses", "Mes analyses"), items: [
+      { id: 'saved', label: tx("My backtests", "Mes backtests"), icon: <FolderOpen className="w-4 h-4" /> },
+      { id: 'compare', label: tx("Compare", "Comparer"), icon: <GitCompare className="w-4 h-4" /> },
+      { id: 'reports', label: tx("PDF reports", "Rapports PDF"), icon: <FileText className="w-4 h-4" /> },
     ] },
-    { title: isFr ? 'Paramètres du compte' : 'Account settings', items: [
-      { id: 'plan', label: isFr ? 'Abonnement' : 'Subscription', icon: <CreditCard className="w-4 h-4" /> },
-      { id: 'preferences', label: isFr ? 'Préférences' : 'Preferences', icon: <SlidersHorizontal className="w-4 h-4" /> },
+    { title: tx("Account settings", "Paramètres du compte"), items: [
+      { id: 'plan', label: tx("Subscription", "Abonnement"), icon: <CreditCard className="w-4 h-4" /> },
+      { id: 'preferences', label: tx("Preferences", "Préférences"), icon: <SlidersHorizontal className="w-4 h-4" /> },
       { id: 'notifications', label: isFr ? 'Communications' : 'Communications', icon: <Bell className="w-4 h-4" /> },
-      { id: 'privacy', label: isFr ? 'Données et confidentialité' : 'Data and privacy', icon: <Database className="w-4 h-4" /> },
+      { id: 'privacy', label: tx("Data and privacy", "Données et confidentialité"), icon: <Database className="w-4 h-4" /> },
     ] },
   ];
 
@@ -758,9 +759,9 @@ export function Profile({ onBack }: { onBack: () => void }) {
           </div>
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => setSection('plan')} className="h-10 px-4 rounded-full bg-white/10 ring-1 ring-white/20 text-white text-sm font-semibold hover:bg-white/15">
-              {isFr ? 'Formule' : 'Plan'} <span className="ml-1 text-[#E2B84F]">{PLAN_NAMES[plan]}</span>
+              {tx("Plan", "Formule")} <span className="ml-1 text-[#E2B84F]">{PLAN_NAMES[plan]}</span>
             </button>
-            {plan !== 'pro' && <button type="button" onClick={() => navigate('/pricing')} className="h-10 px-4 rounded-full bg-white text-[#0A1E2D] text-sm font-semibold hover:bg-[#E6F0FA]">{isFr ? 'Passer à la formule supérieure' : 'Upgrade'}</button>}
+            {plan !== 'pro' && <button type="button" onClick={() => navigate('/pricing')} className="h-10 px-4 rounded-full bg-white text-[#0A1E2D] text-sm font-semibold hover:bg-[#E6F0FA]">{tx("Upgrade", "Passer à la formule supérieure")}</button>}
           </div>
         </div>
       </div>
@@ -806,12 +807,12 @@ export function Profile({ onBack }: { onBack: () => void }) {
             {section === 'overview' && (() => {
               const providers = user.providerData.map((p) => p.providerId);
               const tiles = [
-                { k: isFr ? 'Statut du compte' : 'Account status', v: isFr ? 'Actif' : 'Active', ok: true, go: 'account' as Section },
-                { k: isFr ? 'Adresse e-mail' : 'Email address', v: user.emailVerified ? (isFr ? 'Vérifiée' : 'Verified') : (isFr ? 'Non vérifiée' : 'Not verified'), ok: user.emailVerified, go: 'account' as Section },
-                { k: isFr ? 'Connexion' : 'Sign-in method', v: providers.includes('google.com') ? 'Google' : (isFr ? 'E-mail et mot de passe' : 'Email and password'), ok: true, go: 'security' as Section },
-                { k: isFr ? 'Profil investisseur' : 'Investor profile', v: investorDone == null ? '-' : investorDone ? (isFr ? 'Complété' : 'Completed') : (isFr ? 'À compléter' : 'To complete'), ok: !!investorDone, go: null },
-                { k: isFr ? 'Analyses enregistrées' : 'Saved analyses', v: String(savedItems.length), ok: true, go: 'saved' as Section },
-                { k: isFr ? 'Devise de base' : 'Base currency', v: prefs.baseCcy, ok: true, go: 'preferences' as Section },
+                { k: tx("Account status", "Statut du compte"), v: tx("Active", "Actif"), ok: true, go: 'account' as Section },
+                { k: tx("Email address", "Adresse e-mail"), v: user.emailVerified ? (tx("Verified", "Vérifiée")) : (tx("Not verified", "Non vérifiée")), ok: user.emailVerified, go: 'account' as Section },
+                { k: tx("Sign-in method", "Connexion"), v: providers.includes('google.com') ? 'Google' : (tx("Email and password", "E-mail et mot de passe")), ok: true, go: 'security' as Section },
+                { k: tx("Investor profile", "Profil investisseur"), v: investorDone == null ? '-' : investorDone ? (tx("Completed", "Complété")) : (tx("To complete", "À compléter")), ok: !!investorDone, go: null },
+                { k: tx("Saved analyses", "Analyses enregistrées"), v: String(savedItems.length), ok: true, go: 'saved' as Section },
+                { k: tx("Base currency", "Devise de base"), v: prefs.baseCcy, ok: true, go: 'preferences' as Section },
               ];
               return (
                 <div className="space-y-6">
@@ -827,8 +828,8 @@ export function Profile({ onBack }: { onBack: () => void }) {
                   </div>
                   <section className="border border-border rounded-2xl p-6">
                     <div className="flex items-center justify-between gap-3">
-                      <h2 className="text-lg font-semibold text-text">{isFr ? 'Dernières analyses' : 'Latest analyses'}</h2>
-                      <button type="button" onClick={() => setSection('saved')} className="text-sm font-semibold text-pv-blue hover:underline">{isFr ? 'Tout voir' : 'See all'}</button>
+                      <h2 className="text-lg font-semibold text-text">{tx("Latest analyses", "Dernières analyses")}</h2>
+                      <button type="button" onClick={() => setSection('saved')} className="text-sm font-semibold text-pv-blue hover:underline">{tx("See all", "Tout voir")}</button>
                     </div>
                     {savedItems.length === 0 ? (
                       <p className="mt-3 text-text-3">{L2.none}</p>
@@ -840,10 +841,10 @@ export function Profile({ onBack }: { onBack: () => void }) {
                             <li key={it.id} className="py-3 flex items-center gap-4">
                               <div className="min-w-0 flex-1">
                                 <p className="font-semibold text-text truncate">{it.name}</p>
-                                <p className="text-sm text-text-3">{toolOf(it.pageId).label} · {it.updatedAt ? new Date(it.updatedAt).toLocaleDateString(isFr ? 'fr-BE' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</p>
+                                <p className="text-sm text-text-3">{toolOf(it.pageId).label} · {it.updatedAt ? new Date(it.updatedAt).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</p>
                               </div>
                               {best && typeof best.cagr === 'number' && <span className="font-mono text-sm text-emerald-700">{best.cagr.toFixed(2)} %</span>}
-                              <button type="button" disabled={!best} onClick={() => { setCompareKeys(keysOf(it.id)); setSection('compare'); }} className="h-8 px-3 rounded-full border border-border text-xs font-semibold text-text-2 hover:border-pv-blue hover:text-pv-blue disabled:opacity-40">{isFr ? 'Comparer' : 'Compare'}</button>
+                              <button type="button" disabled={!best} onClick={() => { setCompareKeys(keysOf(it.id)); setSection('compare'); }} className="h-8 px-3 rounded-full border border-border text-xs font-semibold text-text-2 hover:border-pv-blue hover:text-pv-blue disabled:opacity-40">{tx("Compare", "Comparer")}</button>
                             </li>
                           );
                         })}
@@ -851,9 +852,9 @@ export function Profile({ onBack }: { onBack: () => void }) {
                     )}
                   </section>
                   <section className="border border-border rounded-2xl p-6">
-                    <h2 className="text-lg font-semibold text-text">{isFr ? 'Accès rapides' : 'Quick links'}</h2>
+                    <h2 className="text-lg font-semibold text-text">{tx("Quick links", "Accès rapides")}</h2>
                     <div className="mt-4 flex flex-wrap gap-2">
-                      {[['/portfolio-backtest', 'Portfolio Backtesting'], ['/virtual-portfolio', isFr ? 'Portefeuille virtuel' : 'Virtual portfolio'], ['/market', isFr ? 'Marchés' : 'Markets'], ['/platforms', isFr ? "Plateformes d'investissement" : 'Investment platforms']].map(([path, label]) => (
+                      {[['/portfolio-backtest', 'Portfolio Backtesting'], ['/virtual-portfolio', tx("Virtual portfolio", "Portefeuille virtuel")], ['/market', tx("Markets", "Marchés")], ['/platforms', tx("Investment platforms", "Plateformes d'investissement")]].map(([path, label]) => (
                         <button key={path} type="button" onClick={() => navigate(path)} className="h-9 px-4 rounded-full border border-border text-sm font-medium text-text hover:border-pv-blue hover:text-pv-blue">{label}</button>
                       ))}
                     </div>
@@ -865,23 +866,23 @@ export function Profile({ onBack }: { onBack: () => void }) {
             {section === 'preferences' && (
               <div className="space-y-6">
                 <section className="border border-border rounded-2xl divide-y divide-border">
-                  <div className="p-6"><h2 className="text-xl font-semibold text-text">{isFr ? 'Préférences' : 'Preferences'}</h2><p className="text-sm text-text-3 mt-1">{isFr ? "Appliquées immédiatement sur cet appareil et enregistrées sur votre compte." : 'Applied at once on this device and saved to your account.'}</p></div>
+                  <div className="p-6"><h2 className="text-xl font-semibold text-text">{tx("Preferences", "Préférences")}</h2><p className="text-sm text-text-3 mt-1">{tx("Applied at once on this device and saved to your account.", "Appliquées immédiatement sur cet appareil et enregistrées sur votre compte.")}</p></div>
                   {[
-                    { k: isFr ? 'Langue du site' : 'Site language', d: isFr ? 'Langue des menus, des textes et des rapports.' : 'Language of menus, texts and reports.', c: (
-                      <select value={language} onChange={(e) => { setLanguage(e.target.value as any); setMessage({ text: isFr ? 'Langue modifiée.' : 'Language changed.', type: 'success' }); }} className={fieldCls + ' sm:w-56'}>
+                    { k: tx("Site language", "Langue du site"), d: tx("Language of menus, texts and reports.", "Langue des menus, des textes et des rapports."), c: (
+                      <select value={language} onChange={(e) => { setLanguage(e.target.value as any); setMessage({ text: tx("Language changed.", "Langue modifiée."), type: 'success' }); }} className={fieldCls + ' sm:w-56'}>
                         <option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="es">Español</option>
                       </select>) },
-                    { k: isFr ? 'Devise de base' : 'Base currency', d: isFr ? 'Devise utilisée par défaut dans les backtests et allocations.' : 'Default currency of backtests and allocations.', c: (
+                    { k: tx("Base currency", "Devise de base"), d: tx("Default currency of backtests and allocations.", "Devise utilisée par défaut dans les backtests et allocations."), c: (
                       <select value={prefs.baseCcy} onChange={(e) => updatePrefs({ baseCcy: e.target.value as Preferences['baseCcy'] })} className={fieldCls + ' sm:w-56'}>
                         {['EUR', 'USD', 'GBP', 'CHF'].map((c) => <option key={c} value={c}>{c}</option>)}
                       </select>) },
-                    { k: isFr ? 'Animations' : 'Animations', d: isFr ? 'Réduisez les animations si elles vous gênent ou pour économiser la batterie.' : 'Reduce animations if they bother you or to save battery.', c: (
+                    { k: isFr ? 'Animations' : 'Animations', d: tx("Reduce animations if they bother you or to save battery.", "Réduisez les animations si elles vous gênent ou pour économiser la batterie."), c: (
                       <select value={prefs.motion} onChange={(e) => updatePrefs({ motion: e.target.value as Preferences['motion'] })} className={fieldCls + ' sm:w-56'}>
-                        <option value="system">{isFr ? "Comme l'appareil" : 'Follow device'}</option><option value="reduced">{isFr ? 'Réduites' : 'Reduced'}</option><option value="full">{isFr ? 'Toujours' : 'Always on'}</option>
+                        <option value="system">{tx("Follow device", "Comme l'appareil")}</option><option value="reduced">{tx("Reduced", "Réduites")}</option><option value="full">{tx("Always on", "Toujours")}</option>
                       </select>) },
-                    { k: isFr ? 'Thème du portefeuille virtuel' : 'Virtual portfolio theme', d: isFr ? 'Affichage sombre ou clair du portefeuille virtuel.' : 'Dark or light display of the virtual portfolio.', c: (
+                    { k: tx("Virtual portfolio theme", "Thème du portefeuille virtuel"), d: tx("Dark or light display of the virtual portfolio.", "Affichage sombre ou clair du portefeuille virtuel."), c: (
                       <select value={prefs.vpTheme} onChange={(e) => updatePrefs({ vpTheme: e.target.value as Preferences['vpTheme'] })} className={fieldCls + ' sm:w-56'}>
-                        <option value="dark">{isFr ? 'Sombre' : 'Dark'}</option><option value="light">{isFr ? 'Clair' : 'Light'}</option>
+                        <option value="dark">{tx("Dark", "Sombre")}</option><option value="light">{tx("Light", "Clair")}</option>
                       </select>) },
                   ].map((row) => (
                     <div key={row.k} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -895,11 +896,11 @@ export function Profile({ onBack }: { onBack: () => void }) {
 
             {section === 'notifications' && (
               <section className="border border-border rounded-2xl divide-y divide-border">
-                <div className="p-6"><h2 className="text-xl font-semibold text-text">{isFr ? 'Communications' : 'Communications'}</h2><p className="text-sm text-text-3 mt-1">{isFr ? `Choisissez les e-mails que vous acceptez de recevoir à l'adresse ${user.email}. Nous respecterons ces choix pour tout envoi.` : `Choose which emails you agree to receive at ${user.email}. We will follow these choices for anything we send.`}</p></div>
+                <div className="p-6"><h2 className="text-xl font-semibold text-text">{isFr ? 'Communications' : 'Communications'}</h2><p className="text-sm text-text-3 mt-1">{txf("Choose which emails you agree to receive at {0}. We will follow these choices for anything we send.", "Choisissez les e-mails que vous acceptez de recevoir à l'adresse {0}. Nous respecterons ces choix pour tout envoi.", user.email)}</p></div>
                 {([
-                  ['monthlyReport', isFr ? 'Rapport mensuel' : 'Monthly report', isFr ? 'Performance des lazy portfolios et des classes d’actifs du mois.' : 'Monthly performance of lazy portfolios and asset classes.'],
-                  ['priceAlerts', isFr ? 'Alertes de marché' : 'Market alerts', isFr ? 'Fortes variations des marchés que vous suivez.' : 'Large moves in the markets you follow.'],
-                  ['productNews', isFr ? 'Nouveautés Quantrih' : 'Quantrih news', isFr ? 'Nouveaux outils, application mobile et améliorations.' : 'New tools, the mobile app and improvements.'],
+                  ['monthlyReport', tx("Monthly report", "Rapport mensuel"), tx("Monthly performance of lazy portfolios and asset classes.", "Performance des lazy portfolios et des classes d’actifs du mois.")],
+                  ['priceAlerts', tx("Market alerts", "Alertes de marché"), tx("Large moves in the markets you follow.", "Fortes variations des marchés que vous suivez.")],
+                  ['productNews', tx("Quantrih news", "Nouveautés Quantrih"), tx("New tools, the mobile app and improvements.", "Nouveaux outils, application mobile et améliorations.")],
                 ] as const).map(([key, title, desc]) => (
                   <label key={key} className="p-6 flex items-center justify-between gap-4 cursor-pointer">
                     <span><span className="block font-semibold text-text">{title}</span><span className="block text-sm text-text-3 mt-0.5">{desc}</span></span>
@@ -916,18 +917,18 @@ export function Profile({ onBack }: { onBack: () => void }) {
             {section === 'privacy' && (
               <div className="space-y-6">
                 <section className="border border-border rounded-2xl p-6">
-                  <h2 className="text-xl font-semibold text-text">{isFr ? 'Télécharger mes données' : 'Download my data'}</h2>
-                  <p className="text-sm text-text-3 mt-1">{isFr ? 'Un fichier JSON avec votre profil, vos préférences, vos analyses enregistrées et votre portefeuille virtuel (RGPD, article 20).' : 'A JSON file with your profile, preferences, saved analyses and virtual portfolio (GDPR, article 20).'}</p>
-                  <button type="button" onClick={exportData} className="mt-4 h-10 px-4 rounded-lg border border-border text-sm font-semibold text-text hover:border-pv-blue inline-flex items-center gap-1.5"><Download className="w-4 h-4" /> {isFr ? 'Télécharger' : 'Download'}</button>
+                  <h2 className="text-xl font-semibold text-text">{tx("Download my data", "Télécharger mes données")}</h2>
+                  <p className="text-sm text-text-3 mt-1">{tx("A JSON file with your profile, preferences, saved analyses and virtual portfolio (GDPR, article 20).", "Un fichier JSON avec votre profil, vos préférences, vos analyses enregistrées et votre portefeuille virtuel (RGPD, article 20).")}</p>
+                  <button type="button" onClick={exportData} className="mt-4 h-10 px-4 rounded-lg border border-border text-sm font-semibold text-text hover:border-pv-blue inline-flex items-center gap-1.5"><Download className="w-4 h-4" /> {tx("Download", "Télécharger")}</button>
                 </section>
                 <section className="border border-border rounded-2xl p-6">
-                  <h2 className="text-xl font-semibold text-text">{isFr ? 'Ce que nous conservons' : 'What we keep'}</h2>
+                  <h2 className="text-xl font-semibold text-text">{tx("What we keep", "Ce que nous conservons")}</h2>
                   <ul className="mt-3 space-y-1.5 text-sm text-text-2 list-disc pl-5">
-                    <li>{isFr ? 'Votre compte (e-mail, nom, pays) et vos préférences, sur Firebase (Google Cloud, Europe).' : 'Your account (email, name, country) and preferences, on Firebase (Google Cloud).'}</li>
-                    <li>{isFr ? 'Les analyses que vous enregistrez vous-même.' : 'The analyses you choose to save.'}</li>
-                    <li>{isFr ? 'Le portefeuille virtuel reste dans ce navigateur.' : 'The virtual portfolio stays in this browser.'}</li>
+                    <li>{tx("Your account (email, name, country) and preferences, on Firebase (Google Cloud).", "Votre compte (e-mail, nom, pays) et vos préférences, sur Firebase (Google Cloud, Europe).")}</li>
+                    <li>{tx("The analyses you choose to save.", "Les analyses que vous enregistrez vous-même.")}</li>
+                    <li>{tx("The virtual portfolio stays in this browser.", "Le portefeuille virtuel reste dans ce navigateur.")}</li>
                   </ul>
-                  <button type="button" onClick={() => navigate('/privacy')} className="mt-4 text-sm font-semibold text-pv-blue hover:underline">{isFr ? 'Politique de confidentialité' : 'Privacy policy'}</button>
+                  <button type="button" onClick={() => navigate('/privacy')} className="mt-4 text-sm font-semibold text-pv-blue hover:underline">{tx("Privacy policy", "Politique de confidentialité")}</button>
                 </section>
                 <section className="border border-rose-200 rounded-2xl p-6">
                   <h2 className="text-xl font-semibold text-rose-700">{L2.danger}</h2>
@@ -1044,12 +1045,12 @@ export function Profile({ onBack }: { onBack: () => void }) {
                     </section>
 
                     <section className="border border-border rounded-2xl divide-y divide-border">
-                      <div className="p-6"><h2 className="text-xl font-semibold text-text">{isFr ? 'Activité de connexion' : 'Sign-in activity'}</h2></div>
+                      <div className="p-6"><h2 className="text-xl font-semibold text-text">{tx("Sign-in activity", "Activité de connexion")}</h2></div>
                       {[
-                        [isFr ? 'Méthodes de connexion' : 'Sign-in methods', user.providerData.map((p) => (p.providerId === 'google.com' ? 'Google' : p.providerId === 'password' ? (isFr ? 'E-mail et mot de passe' : 'Email and password') : p.providerId)).join(', ') || '-'],
-                        [isFr ? 'Dernière connexion' : 'Last sign-in', user.metadata.lastSignInTime ? new Date(user.metadata.lastSignInTime).toLocaleString(isFr ? 'fr-BE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '-'],
-                        [isFr ? 'Compte créé le' : 'Account created', user.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString(isFr ? 'fr-BE' : 'en-GB', { dateStyle: 'medium' }) : '-'],
-                        [isFr ? 'E-mail vérifié' : 'Email verified', user.emailVerified ? (isFr ? 'Oui' : 'Yes') : (isFr ? 'Non' : 'No')],
+                        [tx("Sign-in methods", "Méthodes de connexion"), user.providerData.map((p) => (p.providerId === 'google.com' ? 'Google' : p.providerId === 'password' ? (tx("Email and password", "E-mail et mot de passe")) : p.providerId)).join(', ') || '-'],
+                        [tx("Last sign-in", "Dernière connexion"), user.metadata.lastSignInTime ? new Date(user.metadata.lastSignInTime).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' }) : '-'],
+                        [tx("Account created", "Compte créé le"), user.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString(intlLocale(), { dateStyle: 'medium' }) : '-'],
+                        [tx("Email verified", "E-mail vérifié"), user.emailVerified ? (tx("Yes", "Oui")) : (tx("No", "Non"))],
                       ].map(([k, v]) => (
                         <div key={k} className="px-6 py-4 flex items-center justify-between gap-4 text-[15px]"><span className="text-text-3">{k}</span><span className="font-medium text-text text-right">{v}</span></div>
                       ))}
@@ -1069,14 +1070,14 @@ export function Profile({ onBack }: { onBack: () => void }) {
             {section !== 'overview' && ['saved', 'compare', 'reports', 'plan'].includes(section) && (
               <div className="mb-6">
                 <h2 className="text-[24px] md:text-[30px] font-semibold tracking-tight text-slate-900">
-                  {section === 'saved' ? (isFr ? 'Mes backtests' : 'My backtests') : section === 'compare' ? (isFr ? 'Comparer mes analyses' : 'Compare my analyses') : section === 'reports' ? (isFr ? 'Rapports PDF pour vos clients' : 'PDF reports for your clients') : (isFr ? 'Abonnement' : 'Subscription')}
+                  {section === 'saved' ? (tx("My backtests", "Mes backtests")) : section === 'compare' ? (tx("Compare my analyses", "Comparer mes analyses")) : section === 'reports' ? (tx("PDF reports for your clients", "Rapports PDF pour vos clients")) : (tx("Subscription", "Abonnement"))}
                 </h2>
                 <span className="block mt-3 h-[3px] w-16 rounded-full bg-gradient-to-r from-[#1B3F72] to-[#3B82F6]" />
                 <p className="mt-3 text-[16px] text-slate-500 leading-relaxed max-w-3xl">
-                  {section === 'saved' ? (isFr ? "L'historique de toutes vos analyses enregistrées, tous outils confondus. Ouvrez-les, comparez-les ou transformez-les en rapport." : 'The history of every analysis you saved, across all tools. Open, compare or turn them into a report.')
-                    : section === 'compare' ? (isFr ? 'Mettez côte à côte des portefeuilles issus de différentes analyses : courbes de croissance, indicateurs et tableau comparatif.' : 'Put portfolios from different analyses side by side: growth curves, metrics and a comparison table.')
-                    : section === 'reports' ? (isFr ? 'Un rapport prêt à présenter : votre logo, votre cabinet, le nom du client, puis les graphiques et tableaux de performance.' : 'A report ready to present: your logo, your firm, the client name, then the performance charts and tables.')
-                    : (isFr ? 'Votre formule, son utilisation ce mois-ci et ses limites.' : 'Your plan, its usage this month and its limits.')}
+                  {section === 'saved' ? (tx("The history of every analysis you saved, across all tools. Open, compare or turn them into a report.", "L'historique de toutes vos analyses enregistrées, tous outils confondus. Ouvrez-les, comparez-les ou transformez-les en rapport."))
+                    : section === 'compare' ? (tx("Put portfolios from different analyses side by side: growth curves, metrics and a comparison table.", "Mettez côte à côte des portefeuilles issus de différentes analyses : courbes de croissance, indicateurs et tableau comparatif."))
+                    : section === 'reports' ? (tx("A report ready to present: your logo, your firm, the client name, then the performance charts and tables.", "Un rapport prêt à présenter : votre logo, votre cabinet, le nom du client, puis les graphiques et tableaux de performance."))
+                    : (tx("Your plan, its usage this month and its limits.", "Votre formule, son utilisation ce mois-ci et ses limites."))}
                 </p>
               </div>
             )}

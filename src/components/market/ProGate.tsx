@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Check, Lock } from "lucide-react";
 import { usePlan } from "../../lib/plans";
 
+import { pickLang } from "../../i18n";
 const T = {
   en: {
     kicker: "Pro", title: "Financial statements",
@@ -25,7 +26,7 @@ const T = {
 export function ProGate({ children, language, symbol }: { children: React.ReactNode; language: string; symbol?: string }) {
   const { plan, loading } = usePlan();
   const navigate = useNavigate();
-  const t = language === "fr" ? T.fr : T.en;
+  const t = pickLang({ en: T.en, fr: T.fr });
   if (plan === "pro") return <>{children}</>;
   if (loading) return <div className="h-64 rounded-2xl bg-slate-50 animate-pulse" />;
   return (

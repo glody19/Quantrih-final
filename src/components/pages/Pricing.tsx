@@ -7,6 +7,7 @@ import { useTranslation } from "../../contexts/LanguageContext";
 import { usePlan, PLAN_PRICES, type PlanId } from "../../lib/plans";
 import { billingErrorMessage, openBillingPortal, startCheckout, syncSubscription } from "../../lib/billing";
 
+import { tx, pickLang, intlLocale } from "../../i18n";
 // Sober page: white background, black text, one dark accent for the recommended plan.
 
 type Cell = boolean | string;
@@ -181,7 +182,7 @@ const ORDER: PlanId[] = ["free", "premium", "pro"];
 export function Pricing({ onNavigate }: { onNavigate: (page: string) => void }) {
   const { language } = useTranslation();
   const lang: "fr" | "en" = language === "fr" ? "fr" : "en";
-  const t = T[lang];
+  const t = pickLang(T, lang);
   const { plan, signedIn, subscription, loading } = usePlan();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -190,7 +191,7 @@ export function Pricing({ onNavigate }: { onNavigate: (page: string) => void }) 
   const [banner, setBanner] = useState<{ ok: boolean; text: string } | null>(null);
   const paying = signedIn && subscription.plan !== "free";
   const [open, setOpen] = useState<number | null>(0);
-  const fmt = (v: number) => new Intl.NumberFormat(lang === "fr" ? "fr-BE" : "en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: v % 1 ? 2 : 0 }).format(v);
+  const fmt = (v: number) => new Intl.NumberFormat(intlLocale(), { style: "currency", currency: "EUR", maximumFractionDigits: v % 1 ? 2 : 0 }).format(v);
 
   const cta = async (id: PlanId) => {
     if (id === "free") { onNavigate(signedIn ? "profile" : "auth"); return; }

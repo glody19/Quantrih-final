@@ -7,6 +7,7 @@ import { cn } from "../../lib/utils";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { usePlan, PLAN_NAMES } from "../../lib/plans";
 
+import { tx, txf, pickLang } from "../../i18n";
 interface CloudSaveLoadProps {
   pageId: string;
   currentData: any;
@@ -30,7 +31,7 @@ const L: Record<string, Record<string, string>> = {
 export function CloudSaveLoad({ pageId, currentData, onListUpdate, savedOpen, onToggleSaved }: CloudSaveLoadProps) {
   const { user } = useAuth();
   const { language } = useTranslation();
-  const l = L[language] || L.en;
+  const l = pickLang(L, language) || L.en;
   const [saveName, setSaveName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -127,8 +128,8 @@ export function CloudSaveLoad({ pageId, currentData, onListUpdate, savedOpen, on
           {error && <span className="text-rose-600 text-xs">{error}</span>}
           {full && (
             <span className="text-xs text-[#14466B]">
-              {language === "fr" ? `Limite de la formule ${PLAN_NAMES[plan]} atteinte (${limits.maxSaved} analyses). ` : `${PLAN_NAMES[plan]} plan limit reached (${limits.maxSaved} analyses). `}
-              <a href="/pricing" className="font-semibold underline">{language === "fr" ? "Voir les tarifs" : "See pricing"}</a>
+              {txf("{0} plan limit reached ({1} analyses). ", "Limite de la formule {0} atteinte ({1} analyses). ", PLAN_NAMES[plan], limits.maxSaved)}
+              <a href="/pricing" className="font-semibold underline">{tx("See pricing", "Voir les tarifs")}</a>
             </span>
           )}
         </form>

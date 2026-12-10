@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from '../../contexts/LanguageContext';
 
+import { pickLang } from "../../i18n";
 interface ReturnsHeatmapProps {
   monthlyReturns: { date: string, value: number }[]; // value is percentage
 }
@@ -44,7 +45,7 @@ export function ReturnsHeatmap({ monthlyReturns }: ReturnsHeatmapProps) {
   };
   const fmt = (v: number | null) => (v == null ? "-" : `${v > 0 ? "+" : ""}${v.toFixed(1)}%`);
 
-  const months = MONTH_NAMES[language] || MONTH_NAMES.en;
+  const months = pickLang(MONTH_NAMES, language) || MONTH_NAMES.en;
 
   return (
     <div className="w-full overflow-x-auto">

@@ -3,6 +3,7 @@ import { animate, motion, useInView } from "motion/react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { cn } from "../../lib/utils";
 
+import { tx, pickLang, intlLocale } from "../../i18n";
 const CARD = "rounded-[1.5rem] bg-white shadow-[0_18px_50px_-36px_rgba(6,18,27,0.35)]";
 const isNum = (v: any): v is number => typeof v === "number" && Number.isFinite(v);
 
@@ -13,14 +14,14 @@ type Stables = { asOf: string; totalUsd: number; byMechanism: Record<string, num
 
 const short = (n: number, lang: "en" | "fr") => {
   const a = Math.abs(n);
-  const loc = lang === "fr" ? "fr-BE" : "en-GB";
-  if (a >= 1e12) return (n / 1e12).toLocaleString(loc, { maximumFractionDigits: 2 }) + (lang === "fr" ? " Bn" : " tn");
-  if (a >= 1e9) return (n / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang === "fr" ? " Md" : " bn");
+  const loc = intlLocale();
+  if (a >= 1e12) return (n / 1e12).toLocaleString(loc, { maximumFractionDigits: 2 }) + (tx(" tn", " Bn"));
+  if (a >= 1e9) return (n / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (tx(" bn", " Md"));
   if (a >= 1e6) return (n / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 }) + " M";
   return n.toLocaleString(loc, { maximumFractionDigits: 0 });
 };
 const price = (n: number, lang: "en" | "fr") =>
-  "$" + n.toLocaleString(lang === "fr" ? "fr-BE" : "en-GB", { minimumFractionDigits: n < 1 ? 4 : 2, maximumFractionDigits: n < 1 ? 4 : 2 });
+  "$" + n.toLocaleString(intlLocale(), { minimumFractionDigits: n < 1 ? 4 : 2, maximumFractionDigits: n < 1 ? 4 : 2 });
 const pct = (v: number | null) => (isNum(v) ? `${v > 0 ? "+" : ""}${v.toFixed(1)}%` : "-");
 const tone = (v: number | null) => (!isNum(v) ? "text-slate-300" : v >= 0 ? "text-emerald-700" : "text-[#9F1239]");
 
@@ -81,7 +82,7 @@ const L = {
 
 /** Key figures, the top 20 table and the stablecoin panels. Each block hides itself if its data is missing. */
 export function CryptoData({ lang, part }: { lang: "en" | "fr"; part: "markets" | "stables" }) {
-  const t = L[lang];
+  const t = pickLang(L, lang);
   const markets = useJson<Markets>("/api/crypto/markets");
   const stables = useJson<Stables>("/api/crypto/stablecoins");
   const m = markets && markets !== "error" ? markets : null;
@@ -115,7 +116,7 @@ export function CryptoData({ lang, part }: { lang: "en" | "fr"; part: "markets" 
               <h3 className="text-[17px] font-semibold text-slate-900">{t.capTitle}</h3>
               <p className="text-[12.5px] text-slate-500">{t.capSub}</p>
             </div>
-            {m && <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-slate-500">{t.updated} {new Date(m.asOf).toLocaleTimeString(lang === "fr" ? "fr-BE" : "en-GB", { hour: "2-digit", minute: "2-digit" })}</span>}
+            {m && <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-slate-500">{t.updated} {new Date(m.asOf).toLocaleTimeString(intlLocale(), { hour: "2-digit", minute: "2-digit" })}</span>}
           </div>
           <table className="w-full min-w-[820px] text-[13px] sm:text-[14px] border-separate border-spacing-y-[3px]">
             <thead>
@@ -181,9 +182,9 @@ export function CryptoData({ lang, part }: { lang: "en" | "fr"; part: "markets" 
                     <stop offset="100%" stopColor="#1D6FA8" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="date" tickFormatter={(d: string) => new Date(d).toLocaleDateString(lang === "fr" ? "fr-BE" : "en-GB", { month: "short", year: "2-digit" })} minTickGap={60} tick={{ fontSize: 12, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="date" tickFormatter={(d: string) => new Date(d).toLocaleDateString(intlLocale(), { month: "short", year: "2-digit" })} minTickGap={60} tick={{ fontSize: 12, fill: "#64748B" }} axisLine={false} tickLine={false} />
                 <YAxis tickFormatter={(v: number) => "$" + short(v, lang)} width={70} tick={{ fontSize: 12, fill: "#64748B" }} axisLine={false} tickLine={false} />
-                <Tooltip formatter={(v: any) => ["$" + short(Number(v), lang), t.supply]} labelFormatter={(d: any) => new Date(String(d)).toLocaleDateString(lang === "fr" ? "fr-BE" : "en-GB", { day: "numeric", month: "short", year: "numeric" })} contentStyle={{ borderRadius: 12, border: "none", boxShadow: "0 12px 30px -16px rgba(6,18,27,0.45)", fontSize: 13 }} />
+                <Tooltip formatter={(v: any) => ["$" + short(Number(v), lang), t.supply]} labelFormatter={(d: any) => new Date(String(d)).toLocaleDateString(intlLocale(), { day: "numeric", month: "short", year: "numeric" })} contentStyle={{ borderRadius: 12, border: "none", boxShadow: "0 12px 30px -16px rgba(6,18,27,0.45)", fontSize: 13 }} />
                 <Area type="monotone" dataKey="usd" stroke="#1D6FA8" strokeWidth={2} fill="url(#stableArea)" animationDuration={1600} />
               </AreaChart>
             </ResponsiveContainer>

@@ -466,3 +466,20 @@ p.text-lg, p.text-xl, p.text-2xl, p[class*="text-[17px]"], p[class*="text-[18px]
 .tool-page .max-w-\[130px\].mx-auto { box-shadow: none !important; }
 .tool-page .max-w-\[130px\].mx-auto > :first-child { border-radius: 9999px 0 0 9999px !important; padding-top: 0.3rem !important; padding-bottom: 0.3rem !important; border-color: #D5DCE5 !important; }
 .tool-page .max-w-\[130px\].mx-auto > :last-child { border-radius: 0 9999px 9999px 0 !important; padding-top: 0.3rem !important; padding-bottom: 0.3rem !important; border-color: #D5DCE5 !important; }
+
+/* Japanese and Hindi: Latin text and figures stay in Inter, the script falls back to Noto. */
+html:lang(ja) {
+  --font-sans: "Inter", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  --font-display: "Inter", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-serif: "Inter", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  line-break: strict;
+  word-break: auto-phrase; /* Chrome: breaks Japanese between phrases, not inside words */
+}
+html:lang(hi) {
+  --font-sans: "Inter", "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;
+  --font-display: "Inter", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+  --font-serif: "Inter", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+}
+/* Wide tracking breaks Devanagari clusters and looks loose in Japanese. */
+html:lang(ja) *, html:lang(hi) * { letter-spacing: normal !important; }
+html:lang(hi) body { line-height: 1.65; }

@@ -9,6 +9,7 @@ import { useTranslation } from "../../contexts/LanguageContext";
 import { TickerInput, ClassChip, type TickerOption } from "./TickerInput";
 import { ASSET_CLASS_META, assetClass, assetName } from "./assetClass";
 
+import { tx, txf, pickLang } from "../../i18n";
 /**
  * Ticker and full name of one asset row, shared by the four allocation tools.
  * The name is never cut: it wraps on two lines when needed.
@@ -41,7 +42,7 @@ export function AssetPicker({ symbol, onChange, options, placeholder = "Ticker" 
             <span className="mt-0.5 block"><ClassChip cls={cls} lang={lang} /></span>
           </>
         ) : (
-          <span className="text-[13px] text-slate-400">{s ? (lang === "fr" ? "Nom non disponible" : "Name not available") : (lang === "fr" ? "Choisissez un actif" : "Pick an asset")}</span>
+          <span className="text-[13px] text-slate-400">{s ? (tx("Name not available", "Nom non disponible")) : (tx("Pick an asset", "Choisissez un actif"))}</span>
         )}
       </div>
     </div>
@@ -84,7 +85,7 @@ export function ShareLinkButton({ prefix, className }: { prefix: string; classNa
     try {
       await navigator.clipboard.writeText(url);
     } catch {
-      window.prompt(fr ? "Copiez ce lien :" : "Copy this link:", url);
+      window.prompt(tx("Copy this link:", "Copiez ce lien :"), url);
     }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2200);
@@ -93,14 +94,14 @@ export function ShareLinkButton({ prefix, className }: { prefix: string; classNa
     <button
       type="button"
       onClick={copy}
-      title={fr ? "Le lien rouvre cet outil avec les mêmes réglages et portefeuilles" : "The link reopens this tool with the same settings and portfolios"}
+      title={tx("The link reopens this tool with the same settings and portfolios", "Le lien rouvre cet outil avec les mêmes réglages et portefeuilles")}
       className={cn(
         "inline-flex items-center gap-1.5 h-9 rounded-lg px-3 text-[13px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors",
         className,
       )}
     >
       {copied ? <Check size={14} className="text-emerald-600" /> : <Link2 size={14} />}
-      <span>{copied ? (fr ? "Lien copié" : "Link copied") : (fr ? "Copier le lien" : "Copy link")}</span>
+      <span>{copied ? (tx("Link copied", "Lien copié")) : (tx("Copy link", "Copier le lien"))}</span>
     </button>
   );
 }
@@ -121,25 +122,23 @@ export function EuropeanSwitch<T extends { symbol: string }>({ rows, onChange, c
     setUndo({ rows, swapped: res.swapped });
     onChange(res.rows);
   };
-  const notes = undo ? [...new Set(undo.swapped.map((x) => (fr ? x.note?.fr : x.note?.en)).filter(Boolean) as string[])] : [];
+  const notes = undo ? [...new Set(undo.swapped.map((x) => (pickLang({ en: x.note?.en, fr: x.note?.fr }))).filter(Boolean) as string[])] : [];
   return (
     <div className={cn("flex flex-col items-end gap-1", className)}>
       {canSwap ? (
         <button
           type="button"
           onClick={apply}
-          title={fr ? "Remplace les ETF américains par leurs équivalents UCITS achetables en Europe, cotés en euros" : "Swaps US ETFs for their UCITS equivalents that European investors can buy, listed in euros"}
+          title={tx("Swaps US ETFs for their UCITS equivalents that European investors can buy, listed in euros", "Remplace les ETF américains par leurs équivalents UCITS achetables en Europe, cotés en euros")}
           className="h-8 px-3 rounded-lg border border-slate-200 bg-white text-[13px] font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition-colors"
         >
-          {fr ? "Version européenne (UCITS, €)" : "European version (UCITS, EUR)"}
+          {tx("European version (UCITS, EUR)", "Version européenne (UCITS, €)")}
         </button>
       ) : null}
       {undo && (
         <p className="text-[12px] text-slate-500 text-right max-w-[520px] leading-snug">
-          {fr
-            ? `${undo.swapped.length} ETF remplacé${undo.swapped.length > 1 ? "s" : ""} par des équivalents UCITS cotés en euros (${[...new Set(undo.swapped.map((x) => x.to))].join(", ")}). Résultats en euros, effet de change compris ; l'historique commence souvent entre 2009 et 2019.`
-            : `${undo.swapped.length} ETF${undo.swapped.length > 1 ? "s" : ""} swapped for UCITS equivalents listed in euros (${[...new Set(undo.swapped.map((x) => x.to))].join(", ")}). Results in euros, currency effect included; history often starts between 2009 and 2019.`}
-          {notes.length ? ` ${fr ? "Approximations :" : "Approximations:"} ${notes.join(fr ? " ; " : "; ")}.` : ""}{" "}
+          {txf("{0} ETF{1} swapped for UCITS equivalents listed in euros ({2}). Results in euros, currency effect included; history often starts between 2009 and 2019.", "{0} ETF remplacé{1} par des équivalents UCITS cotés en euros ({2}). Résultats en euros, effet de change compris ; l'historique commence souvent entre 2009 et 2019.", undo.swapped.length, undo.swapped.length > 1 ? "s" : "", [...new Set(undo.swapped.map((x) => x.to))].join(", "))}
+          {notes.length ? ` ${tx("Approximations:", "Approximations :")} ${notes.join(tx("; ", " ; "))}.` : ""}{" "}
           <button
             type="button"
             onClick={() => {
@@ -148,7 +147,7 @@ export function EuropeanSwitch<T extends { symbol: string }>({ rows, onChange, c
             }}
             className="underline underline-offset-2 text-slate-700 hover:text-slate-900"
           >
-            {fr ? "Annuler" : "Undo"}
+            {tx("Undo", "Annuler")}
           </button>
         </p>
       )}

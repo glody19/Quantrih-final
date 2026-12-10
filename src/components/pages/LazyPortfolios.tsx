@@ -9,6 +9,7 @@ import { cn } from "../../lib/utils";
 import { BUCKETS, MODEL_PORTFOLIOS, type AssetBucket, type ModelPortfolio } from "../../data/modelPortfolios";
 import { useModelPerformance, type ModelStats } from "../../hooks/useModelPerformance";
 
+import { tx, pickLang } from "../../i18n";
 const isNum = (v: any): v is number => typeof v === "number" && Number.isFinite(v);
 const PERIODS = [["y1", "1Y", "1 an"], ["y2", "2Y", "2 ans"], ["y3", "3Y", "3 ans"], ["y5", "5Y", "5 ans"]] as const;
 
@@ -76,7 +77,7 @@ function Donut({ p, lang }: { p: ModelPortfolio; lang: "en" | "fr" }) {
       <ul className="grid gap-2 text-sm w-full">
         {data.map(([b, w], i) => (
           <motion.li key={b} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.18 }} className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2 text-text-2"><span className="w-3 h-3 rounded-full" style={{ background: BUCKETS[b].color }} />{BUCKETS[b][lang]}</span>
+            <span className="flex items-center gap-2 text-text-2"><span className="w-3 h-3 rounded-full" style={{ background: BUCKETS[b].color }} />{pickLang(BUCKETS[b], lang)}</span>
             <b className="font-mono tabular-nums text-text">{w.toFixed(1)}%</b>
           </motion.li>
         ))}
@@ -86,7 +87,7 @@ function Donut({ p, lang }: { p: ModelPortfolio; lang: "en" | "fr" }) {
 }
 
 function Detail({ p, s, lang, onClose, onNavigate, showInvest = true }: { p: ModelPortfolio; s: ModelStats | null; lang: "en" | "fr"; onClose: () => void; onNavigate?: (page: string) => void; showInvest?: boolean }) {
-  const t = T[lang];
+  const t = pickLang(T, lang);
   const maxAbs = Math.max(1, ...PERIODS.map(([k]) => Math.abs((s as any)?.[k] ?? 0)));
   const buy = () => {
     try { localStorage.setItem("quantrih_vp_pending_model", p.id); } catch { /* storage unavailable */ }
@@ -98,7 +99,7 @@ function Detail({ p, s, lang, onClose, onNavigate, showInvest = true }: { p: Mod
         <button onClick={onClose} aria-label="Close" className="absolute top-5 right-5 w-10 h-10 rounded-full bg-surface-3 hover:bg-border flex items-center justify-center"><X size={18} /></button>
         <p className="text-sm text-text-3">{p.author}</p>
         <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-pv-blue pr-12">{p.name}</h2>
-        <p className="mt-2 text-text-2 max-w-3xl">{p.description[lang]}</p>
+        <p className="mt-2 text-text-2 max-w-3xl">{pickLang(p.description, lang)}</p>
 
         <h3 className="mt-8 mb-3 text-lg font-semibold text-text">{t.holdings}</h3>
         <div className="overflow-x-auto rounded-2xl border border-border">
@@ -109,7 +110,7 @@ function Detail({ p, s, lang, onClose, onNavigate, showInvest = true }: { p: Mod
                 <motion.tr key={h.symbol} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }} className="border-t border-border">
                   <td className="px-4 py-2.5 font-mono font-semibold text-text">{h.symbol}</td>
                   <td className="px-4 text-text-2">{h.name}</td>
-                  <td className="px-4"><span className="inline-flex items-center gap-1.5 text-text-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: BUCKETS[h.bucket].color }} />{BUCKETS[h.bucket][lang]}</span></td>
+                  <td className="px-4"><span className="inline-flex items-center gap-1.5 text-text-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: BUCKETS[h.bucket].color }} />{pickLang(BUCKETS[h.bucket], lang)}</span></td>
                   <td className="px-4 text-right font-mono tabular-nums font-semibold text-text">{h.weight.toFixed(1)}%</td>
                 </motion.tr>
               ))}
@@ -129,7 +130,7 @@ function Detail({ p, s, lang, onClose, onNavigate, showInvest = true }: { p: Mod
                 const v = (s as any)?.[k] as number | null | undefined;
                 return (
                   <div key={k} className="grid grid-cols-[64px_1fr_86px] items-center gap-3 text-sm">
-                    <span className="text-text-3">{lang === "fr" ? fr : en}</span>
+                    <span className="text-text-3">{tx(en, fr)}</span>
                     <span className="h-7 rounded-lg bg-surface-3 overflow-hidden">
                       {isNum(v) && <motion.span className="block h-full rounded-lg" style={{ background: v >= 0 ? "linear-gradient(90deg,#2A5591,#8FB3DD)" : "linear-gradient(90deg,#F08A5D,#E5484D)" }} initial={{ width: 0 }} animate={{ width: `${Math.max(4, (Math.abs(v) / maxAbs) * 100)}%` }} transition={{ duration: 0.9, delay: 0.25 + i * 0.2, ease: [0.16, 1, 0.3, 1] }} />}
                     </span>
@@ -172,7 +173,7 @@ export function LazyPortfolios({ onNavigate, variant = "page", bare = false }: {
   const home = variant === "home";
   const { language } = useTranslation();
   const lang: "en" | "fr" = language === "fr" ? "fr" : "en";
-  const t = T[lang];
+  const t = pickLang(T, lang);
   const { stats, state } = useModelPerformance();
   const [open, setOpen] = useState<string | null>(null);
   const [sort, setSort] = useState<(typeof PERIODS)[number][0]>("y1");
@@ -225,8 +226,8 @@ export function LazyPortfolios({ onNavigate, variant = "page", bare = false }: {
               {PERIODS.map(([k, en, fr]) => (
                 <th key={k} className={cn("font-medium", home ? "pb-2 w-[14%] text-center" : "text-right px-1 sm:px-3")}>
                   {home
-                    ? <button onClick={() => setSort(k)} className={cn("px-1.5 sm:px-2 py-0.5 rounded-full font-semibold transition-colors text-[11px] sm:text-[13px]", sort === k ? "bg-[#0C2233] text-white" : "hover:text-slate-800")}>{lang === "fr" ? fr : en}</button>
-                    : <button onClick={() => setSort(k)} className={cn("hover:text-text", sort === k && "text-pv-blue font-semibold")}>{lang === "fr" ? fr : en}{sort === k ? " ↓" : ""}</button>}
+                    ? <button onClick={() => setSort(k)} className={cn("px-1.5 sm:px-2 py-0.5 rounded-full font-semibold transition-colors text-[11px] sm:text-[13px]", sort === k ? "bg-[#0C2233] text-white" : "hover:text-slate-800")}>{tx(en, fr)}</button>
+                    : <button onClick={() => setSort(k)} className={cn("hover:text-text", sort === k && "text-pv-blue font-semibold")}>{tx(en, fr)}{sort === k ? " ↓" : ""}</button>}
                 </th>
               ))}
               <th className="px-1 sm:px-4" />

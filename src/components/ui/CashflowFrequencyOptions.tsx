@@ -1,6 +1,7 @@
 import React from "react";
 import { paymentsPerYear } from "../../engine/cashflow";
 
+import { pickLang, intlLocale } from "../../i18n";
 type Lang = string;
 
 const LABELS: Record<string, Record<string, string>> = {
@@ -14,7 +15,7 @@ const LABELS: Record<string, Record<string, string>> = {
 
 export const CASHFLOW_FREQUENCIES = ["weekly", "monthly", "quarterly", "quadrimester", "semiannually", "annually"] as const;
 
-const pick = (m: Record<string, string>, lang: Lang) => m[lang] ?? m.en;
+const pick = (m: Record<string, string>, lang: Lang) => pickLang(m, lang) ?? m.en;
 
 /** The label of one frequency, in lower case for use inside a sentence. */
 export function cashflowFrequencyLabel(freq: string, lang: Lang): string {
@@ -53,7 +54,7 @@ export function CashflowSummary({ lang, amount, frequency, direction }: { lang: 
   const n = paymentsPerYear(frequency === "annual" ? "annually" : frequency);
   const a = Math.abs(Number(amount) || 0);
   if (!n || !a) return null;
-  const total = Math.round(a * n).toLocaleString(lang === "en" ? "en-US" : "fr-FR");
+  const total = Math.round(a * n).toLocaleString(intlLocale());
   return (
     <p className="text-[12.5px] leading-snug text-text-3">
       ≈ {total} {pick(DIRECTION[direction], lang)} {pick(DIRECTION.perYear, lang)}

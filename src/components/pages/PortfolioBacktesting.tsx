@@ -173,6 +173,7 @@ import { SavedBacktestsComparison } from "../backtest/SavedBacktestsComparison";
 
 import { runBacktest as engineRunBacktest } from "../../engine";
 
+import { tx } from "../../i18n";
 export function PortfolioBacktesting({
   baseCcy = "EUR",
   setBaseCcy,
@@ -968,8 +969,8 @@ export function PortfolioBacktesting({
                     className="w-full bg-surface-2 border border-border rounded-[1.5rem] px-4 py-2.5 text-base font-bold outline-none focus:border-pv-blue transition-colors cursor-pointer"
                   >
                     <option value="none">{t("aa.none")}</option>
-                    <option value="contribute">{language === "fr" ? "Ajouter de l'argent" : "Add money"}</option>
-                    <option value="withdraw">{language === "fr" ? "Retirer de l'argent" : "Withdraw money"}</option>
+                    <option value="contribute">{tx("Add money", "Ajouter de l'argent")}</option>
+                    <option value="withdraw">{tx("Withdraw money", "Retirer de l'argent")}</option>
                   </CustomSelect>
                 </div>
                 {cashflowType !== "none" && (
@@ -1099,8 +1100,8 @@ export function PortfolioBacktesting({
                 </div>
               <div className="space-y-1.5">
                 <TooltipLabel
-                  label={language === "fr" ? "Frais annuels (%)" : "Annual fees (%)"}
-                  tooltip={language === "fr" ? "Frais courants des fonds (TER) et de garde, prélevés chaque mois sur le portefeuille. 0,2 % est typique pour des ETF indiciels." : "Fund running costs (TER) and custody, taken monthly from the portfolio. 0.2% is typical for index ETFs."}
+                  label={tx("Annual fees (%)", "Frais annuels (%)")}
+                  tooltip={tx("Fund running costs (TER) and custody, taken monthly from the portfolio. 0.2% is typical for index ETFs.", "Frais courants des fonds (TER) et de garde, prélevés chaque mois sur le portefeuille. 0,2 % est typique pour des ETF indiciels.")}
                 />
                 <input type="number" step={0.05} min={0} value={annualFeePct} onChange={(e) => setAnnualFeePct(Math.max(0, Number(e.target.value) || 0))} className="w-full bg-surface-2 border border-border rounded-[1.5rem] px-4 py-2.5 text-base font-mono font-bold outline-none focus:border-pv-blue transition-colors" />
               </div>
@@ -1117,17 +1118,17 @@ export function PortfolioBacktesting({
                       htmlFor="euTaxes"
                       className="text-xs font-bold text-text cursor-pointer leading-tight uppercase tracking-wider"
                     >
-                      {language === "fr" ? "Appliquer les taxes" : "Apply taxes"}
+                      {tx("Apply taxes", "Appliquer les taxes")}
                     </label>
                   </div>
                   {applyEUTaxes && (
                     <div className="grid grid-cols-2 gap-2">
                       <label className="block">
-                        <span className="block text-[12px] text-text-2 mb-1">{language === "fr" ? "Taxe sur dividendes (%)" : "Dividend tax (%)"}</span>
+                        <span className="block text-[12px] text-text-2 mb-1">{tx("Dividend tax (%)", "Taxe sur dividendes (%)")}</span>
                         <input type="number" step={0.5} min={0} max={100} value={divTaxPct} onChange={(e) => setDivTaxPct(Number(e.target.value))} className="w-full bg-surface-2 border border-border rounded-[1.5rem] px-3 py-1.5 text-sm font-mono font-bold outline-none focus:border-pv-blue" />
                       </label>
                       <label className="block">
-                        <span className="block text-[12px] text-text-2 mb-1">{language === "fr" ? "Taxe par transaction (%)" : "Tax per trade (%)"}</span>
+                        <span className="block text-[12px] text-text-2 mb-1">{tx("Tax per trade (%)", "Taxe par transaction (%)")}</span>
                         <input type="number" step={0.01} min={0} value={tradeTaxPct} onChange={(e) => setTradeTaxPct(Number(e.target.value))} className="w-full bg-surface-2 border border-border rounded-[1.5rem] px-3 py-1.5 text-sm font-mono font-bold outline-none focus:border-pv-blue" />
                       </label>
                     </div>
@@ -1326,9 +1327,7 @@ export function PortfolioBacktesting({
             <PlanNotice messages={planNotes} />
             <div className="flex flex-wrap gap-x-8 gap-y-3 pt-4 items-center">
               <p className="order-2 text-sm text-text-3 max-w-2xl">
-                {language === "fr"
-                  ? "Les titres européens fonctionnent aussi : ajoutez le suffixe de la place de cotation, par exemple IWDA.AS (Amsterdam), VWCE.DE (Xetra), CW8.PA (Paris) ou ASML.AS."
-                  : "European listings work too: add the exchange suffix, for example IWDA.AS (Amsterdam), VWCE.DE (Xetra), CW8.PA (Paris) or ASML.AS."}
+                {tx("European listings work too: add the exchange suffix, for example IWDA.AS (Amsterdam), VWCE.DE (Xetra), CW8.PA (Paris) or ASML.AS.", "Les titres européens fonctionnent aussi : ajoutez le suffixe de la place de cotation, par exemple IWDA.AS (Amsterdam), VWCE.DE (Xetra), CW8.PA (Paris) ou ASML.AS.")}
               </p>
               <RunButton onClick={runBacktest} running={isRunning} label={t("pb.run")} runningLabel={t("pb.running")} />
             </div>

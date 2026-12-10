@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 
+import { tx, pickLang } from "../../../i18n";
 /**
  * Scrolling strip under the map: the five main stock exchanges, their regular session in UTC
  * for today (daylight saving included) and whether they are open right now.
@@ -44,10 +45,10 @@ export function MarketHours({ fr }: { fr: boolean }) {
       {items.map((m) => (
         <span key={m.ex} className="inline-flex items-center gap-2 text-[12px] whitespace-nowrap">
           <span className={`h-1.5 w-1.5 rounded-full ${m.isOpen ? "bg-emerald-500" : "bg-slate-300"}`} />
-          <span className="font-semibold text-text">{fr ? m.city.fr : m.city.en}</span>
+          <span className="font-semibold text-text">{pickLang({ en: m.city.en, fr: m.city.fr })}</span>
           <span className="text-text-2">{m.ex}</span>
           <span className="tabular-nums text-text">{m.utcOpen} - {m.utcClose} UTC</span>
-          <span className={m.isOpen ? "text-emerald-600 font-semibold" : "text-text-2"}>{m.isOpen ? (fr ? "Ouvert" : "Open") : (fr ? "Fermé" : "Closed")}</span>
+          <span className={m.isOpen ? "text-emerald-600 font-semibold" : "text-text-2"}>{m.isOpen ? (tx("Open", "Ouvert")) : (tx("Closed", "Fermé"))}</span>
         </span>
       ))}
     </div>

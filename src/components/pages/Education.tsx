@@ -9,6 +9,7 @@ import { CATEGORIES, LIBRARY, BEST_SELLERS, RECENT, PAPERS, categoryOf, type Cat
 import { BookCard } from "../education/BookCard";
 import { PlainHead } from "../education/Viz";
 
+import { tx, pickLang } from "../../i18n";
 type Tab = "books" | "research";
 
 const T = {
@@ -80,10 +81,10 @@ const TAG_TRANSLATIONS: Record<string, Record<string, string>> = {
 
 
 const tagLabel = (book: Book, language: string) =>
-  TAG_TRANSLATIONS[book.tag]?.[language] ?? (language === "fr" ? book.tagFr : book.tag);
+  TAG_TRANSLATIONS[book.tag]?.[language] ?? (pickLang({ en: book.tag, fr: book.tagFr }));
 
 const summaryLabel = (book: Book, language: string) =>
-  SUMMARY_TRANSLATIONS[book.title]?.[language] ?? (language === "fr" ? book.summaryFr : book.summary);
+  SUMMARY_TRANSLATIONS[book.title]?.[language] ?? (pickLang({ en: book.summary, fr: book.summaryFr }));
 
 const COURSES_TITLE: Record<string, string> = {
   fr: "Formations partenaires",
@@ -101,14 +102,14 @@ function PartnerCoursesBand({ language }: { language: string }) {
   const lang = language === "fr" ? "fr" : "en";
   return (
     <section className="mb-12">
-      <h2 className="text-lg font-bold text-text mb-4 flex items-center gap-2"><GraduationCap size={20} className="text-slate-500" />{COURSES_TITLE[language] || COURSES_TITLE.en}</h2>
+      <h2 className="text-lg font-bold text-text mb-4 flex items-center gap-2"><GraduationCap size={20} className="text-slate-500" />{pickLang(COURSES_TITLE, language) || COURSES_TITLE.en}</h2>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {courses.map((c) => (
           <a key={c.id} href={c.url} target="_blank" rel="noopener sponsored" className="relative rounded-2xl border border-slate-200 bg-white p-5 hover:border-slate-400 transition-colors">
-            <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 border border-slate-200 px-2 py-0.5 rounded-full">{PARTNER_LABEL[language] || PARTNER_LABEL.en}</span>
+            <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 border border-slate-200 px-2 py-0.5 rounded-full">{pickLang(PARTNER_LABEL, language) || PARTNER_LABEL.en}</span>
             <p className="font-bold text-text pr-20">{c.name}</p>
-            <p className="text-sm text-text-2 mt-1">{c.tagline[lang]}</p>
-            {c.highlight && <p className="text-xs font-semibold text-slate-700 mt-3">{c.highlight[lang]}</p>}
+            <p className="text-sm text-text-2 mt-1">{pickLang(c.tagline, lang)}</p>
+            {c.highlight && <p className="text-xs font-semibold text-slate-700 mt-3">{pickLang(c.highlight, lang)}</p>}
           </a>
         ))}
       </div>
@@ -134,7 +135,7 @@ function GroupTitle({ children, count, sub }: { children: React.ReactNode; count
 export function Education() {
   const { language } = useTranslation();
   const lang: "en" | "fr" = language === "fr" ? "fr" : "en";
-  const L = T[lang];
+  const L = pickLang(T, lang);
   const [tab, setTab] = useState<Tab>("books");
   const [search, setSearch] = useState("");
   const [cat, setCat] = useState<CategoryId | "all">("all");
@@ -152,7 +153,7 @@ export function Education() {
   );
   const counts: Record<Tab, number> = { books: books.length, research: papers.length };
   const filtering = !!q || cat !== "all";
-  const catName = (id: CategoryId) => CATEGORIES.find((c) => c.id === id)![lang];
+  const catName = (id: CategoryId) => pickLang(CATEGORIES.find((c) => c.id === id)!, lang);
 
   const grid = (list: typeof LIBRARY) => (
     <div className="relative grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 gap-x-8 gap-y-12">
@@ -176,11 +177,11 @@ export function Education() {
           <a href="/market-structure" onClick={(e) => { e.preventDefault(); window.history.pushState({}, "", "/market-structure"); window.dispatchEvent(new PopStateEvent("popstate")); window.scrollTo(0, 0); }}
             className="group mt-10 flex flex-col md:flex-row md:items-center justify-between gap-5 rounded-2xl border border-slate-200 bg-white px-8 py-7 hover:border-slate-400 transition-colors">
             <span>
-              <span className="block text-[13px] font-semibold uppercase tracking-[0.18em] text-slate-500">{lang === "fr" ? "Dossier" : "Feature"}</span>
-              <span className="mt-1 block text-[22px] md:text-[25px] font-semibold text-slate-900">{lang === "fr" ? "Dark pools et microstructure de marché" : "Dark pools and market structure"}</span>
-              <span className="mt-1 block text-[16px] text-slate-600">{lang === "fr" ? "Le trajet d'un ordre, les plateformes, les données hebdomadaires de la FINRA, Euronext et les règles européennes." : "How an order travels, the venues, FINRA weekly data, Euronext and the European rules."}</span>
+              <span className="block text-[13px] font-semibold uppercase tracking-[0.18em] text-slate-500">{tx("Feature", "Dossier")}</span>
+              <span className="mt-1 block text-[22px] md:text-[25px] font-semibold text-slate-900">{tx("Dark pools and market structure", "Dark pools et microstructure de marché")}</span>
+              <span className="mt-1 block text-[16px] text-slate-600">{tx("How an order travels, the venues, FINRA weekly data, Euronext and the European rules.", "Le trajet d'un ordre, les plateformes, les données hebdomadaires de la FINRA, Euronext et les règles européennes.")}</span>
             </span>
-            <span className="shrink-0 inline-flex items-center gap-2 px-5 h-11 rounded-full border border-slate-300 text-slate-900 text-[15px] font-semibold group-hover:border-slate-900 transition-colors">{lang === "fr" ? "Lire le dossier" : "Read the feature"} →</span>
+            <span className="shrink-0 inline-flex items-center gap-2 px-5 h-11 rounded-full border border-slate-300 text-slate-900 text-[15px] font-semibold group-hover:border-slate-900 transition-colors">{tx("Read the feature", "Lire le dossier")} →</span>
           </a>
 
           {/* Tabs, search, topics */}
@@ -260,7 +261,7 @@ export function Education() {
                         <td className="pl-3 py-4 pr-3 rounded-l-xl">
                           <a href={p.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-slate-900 hover:underline leading-snug">{p.title}</a>
                           <span className="block mt-0.5 text-[14.5px] text-slate-700">{p.authors}</span>
-                          <span className="block mt-1.5 text-[14.5px] leading-relaxed text-slate-600 max-w-3xl">{p[lang]}</span>
+                          <span className="block mt-1.5 text-[14.5px] leading-relaxed text-slate-600 max-w-3xl">{pickLang(p, lang)}</span>
                         </td>
                         <td className="px-3 py-4 text-[14.5px] text-slate-600">
                           <span className="block">{p.venue}</span>

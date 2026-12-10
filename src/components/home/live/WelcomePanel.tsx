@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { watchMonthAnalyses, watchMonthVisits, type MonthVisits } from "../../../services/livePresence";
 
+import { tx, txf, intlLocale } from "../../../i18n";
 /** Below these, a monthly figure is not shown yet (early in the month it would look odd). */
 const MIN_VISITS = 100;
 const MIN_ANALYSES = 100;
@@ -78,24 +79,24 @@ export function WelcomePanel({ fr, liveCountries, regionName, onUpcoming }: {
   const [visits, setVisits] = useState<MonthVisits | null>(null);
   useEffect(() => watchMonthAnalyses(setAnalyses), []);
   useEffect(() => watchMonthVisits(setVisits), []);
-  const nf = new Intl.NumberFormat(fr ? "fr-FR" : "en-US");
-  const month = new Intl.DateTimeFormat(fr ? "fr-FR" : "en-US", { month: "long" }).format(new Date());
+  const nf = new Intl.NumberFormat(intlLocale());
+  const month = new Intl.DateTimeFormat(intlLocale(), { month: "long" }).format(new Date());
 
   const countries = (visits && visits.byCountry.length ? visits.byCountry : liveCountries).slice(0, 5);
   const top = countries[0]?.[1] ?? 1;
   const stats: { n: number; label: string }[] = [];
-  if (visits && visits.total >= MIN_VISITS) stats.push({ n: visits.total, label: fr ? `visites en ${month}` : `visits in ${month}` });
-  if (visits && visits.byCountry.length >= MIN_COUNTRIES) stats.push({ n: visits.byCountry.length, label: fr ? `pays en ${month}` : `countries in ${month}` });
-  if (analyses != null && analyses >= MIN_ANALYSES) stats.push({ n: analyses, label: fr ? `analyses lancées en ${month}` : `analyses run in ${month}` });
+  if (visits && visits.total >= MIN_VISITS) stats.push({ n: visits.total, label: txf("visits in {0}", "visites en {0}", month) });
+  if (visits && visits.byCountry.length >= MIN_COUNTRIES) stats.push({ n: visits.byCountry.length, label: txf("countries in {0}", "pays en {0}", month) });
+  if (analyses != null && analyses >= MIN_ANALYSES) stats.push({ n: analyses, label: txf("analyses run in {0}", "analyses lancées en {0}", month) });
 
   return (
     <div>
       <h3 className="text-[40px] md:text-[52px] leading-[1.05] font-semibold tracking-tight text-text">
-        <Words text={fr ? "Ravi de vous voir utiliser nos outils." : "Glad to see you using our tools."} />
+        <Words text={tx("Glad to see you using our tools.", "Ravi de vous voir utiliser nos outils.")} />
       </h3>
 
       <motion.p className="mt-4 text-[16px] md:text-[18px] text-text-2 font-medium" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, delay: 0.6 }}>
-        {fr ? "Merci pour votre fidélité." : "Thank you for your loyalty."}
+        {tx("Thank you for your loyalty.", "Merci pour votre fidélité.")}
       </motion.p>
 
       {countries.length > 0 && (
@@ -138,7 +139,7 @@ export function WelcomePanel({ fr, liveCountries, regionName, onUpcoming }: {
           className="text-[26px] md:text-[32px] leading-tight font-semibold tracking-tight bg-clip-text text-transparent animate-[qhSheen_4.5s_ease-in-out_infinite] motion-reduce:animate-none"
           style={{ backgroundImage: "linear-gradient(100deg, #0F172A 0%, #0F172A 40%, #2563EB 50%, #0F172A 60%, #0F172A 100%)", backgroundSize: "250% 100%" }}
         >
-          {fr ? "Découvrez nos prochaines offres" : "Discover our upcoming offers"}
+          {tx("Discover our upcoming offers", "Découvrez nos prochaines offres")}
         </span>
         <motion.span className="mt-1.5 block h-[2px] rounded-full bg-slate-900 origin-left" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1, delay: 1.6, ease: [0.65, 0, 0.35, 1] }} />
         <style>{`@keyframes qhSheen { 0% { background-position: 100% 0 } 60%, 100% { background-position: 0% 0 } }`}</style>

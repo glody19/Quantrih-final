@@ -17,6 +17,7 @@ import {
   type Account, type Quote, type Side, type FeeProfile, type Settings as S,
 } from "../paper/engine";
 
+import { tx, pickLang, intlLocale } from "../../i18n";
 const BASE_CCYS = ["USD", "GBP", "CHF", "DKK", "SEK", "NOK", "JPY", "CAD"];
 const readJson = <T,>(key: string, fallback: T): T => { try { const v = localStorage.getItem(key); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; } };
 const writeJson = (key: string, v: unknown) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* storage unavailable */ } };
@@ -34,7 +35,7 @@ async function bulk(symbols: string[]): Promise<any[]> {
 export function VirtualPortfolio() {
   const { language } = useTranslation();
   const fr = language === "fr";
-  const L = useCallback((f: string, e: string) => (fr ? f : e), [fr]);
+  const L = useCallback((f: string, e: string) => tx(e, f), [language]);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -190,7 +191,7 @@ export function VirtualPortfolio() {
     const cash = Object.entries(acct.cash).reduce((a, [c, v]) => a + (rateOf(c) ? v / rateOf(c)! : 0), 0);
     return { total: inv + cash, cash, day, gain: inv + cash - acct.deposits };
   }, [acct, quotes, rateOf]);
-  const loc = fr ? "fr-BE" : "en-IE";
+  const loc = intlLocale();
   const eur = (v: number) => v.toLocaleString(loc, { style: "currency", currency: "EUR" });
 
   return (
@@ -235,7 +236,7 @@ export function VirtualPortfolio() {
             ))}
             <div className="mt-4 px-3 grid gap-1 text-[12px]">
               <span className={k.sub}>{L("Barème", "Fees")}</span>
-              <button onClick={() => setSettingsOpen(true)} className="text-left font-bold hover:text-[var(--accent)]">{FEE_PROFILES[acct.settings.fees][fr ? "fr" : "en"]}</button>
+              <button onClick={() => setSettingsOpen(true)} className="text-left font-bold hover:text-[var(--accent)]">{pickLang(FEE_PROFILES[acct.settings.fees])}</button>
               <span className={cn("mt-1", k.sub)}>{acct.settings.autoFx ? L("Conversion auto des devises", "Auto currency conversion") : L("Comptes en devises", "Currency accounts")}{acct.settings.tob ? L(" · TOB", " · TOB") : ""}</span>
             </div>
           </nav>
@@ -305,7 +306,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
               {(Object.keys(FEE_PROFILES) as FeeProfile[]).map((id) => (
                 <label key={id} className={cn("flex items-start gap-3 rounded-lg border px-3 py-2.5 cursor-pointer", acct.settings.fees === id ? "border-[var(--accent)] bg-[var(--hover)]" : "border-[var(--line)]")}>
                   <input type="radio" checked={acct.settings.fees === id} onChange={() => set({ fees: id })} className="mt-1 accent-[var(--accent)]" />
-                  <span><b className="block text-[13.5px]">{FEE_PROFILES[id][fr ? "fr" : "en"]}</b><span className={cn("text-[12.5px]", k.sub)}>{FEE_PROFILES[id][fr ? "noteFr" : "noteEn"]}</span></span>
+                  <span><b className="block text-[13.5px]">{pickLang(FEE_PROFILES[id])}</b><span className={cn("text-[12.5px]", k.sub)}>{FEE_PROFILES[id][tx("noteEn", "noteFr")]}</span></span>
                 </label>
               ))}
             </div>
@@ -320,7 +321,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
             <p className="text-[13.5px] font-extrabold">{L("Réinitialiser le compte", "Reset the account")}</p>
             <p className={cn("text-[12.5px] mt-0.5", k.sub)}>{L("Efface positions, ordres, historique et versements programmés.", "Deletes positions, orders, history and recurring plans.")}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Seg value={String(start)} onChange={(v) => setStart(+v)} size="sm" options={[10_000, 50_000, 100_000, 250_000].map((v) => ({ id: String(v), label: v.toLocaleString(fr ? "fr-BE" : "en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }) }))} />
+              <Seg value={String(start)} onChange={(v) => setStart(+v)} size="sm" options={[10_000, 50_000, 100_000, 250_000].map((v) => ({ id: String(v), label: v.toLocaleString(intlLocale(), { style: "currency", currency: "EUR", maximumFractionDigits: 0 }) }))} />
               {!confirmReset ? <button onClick={() => setConfirmReset(true)} className={cn(k.btn, "ml-auto h-8", k.chip)}><RotateCcw size={13} />{L("Réinitialiser", "Reset")}</button>
                 : <button onClick={() => { setAcct(freshAccount(start, acct.settings)); setConfirmReset(false); P.notify(L("Compte réinitialisé.", "Account reset.")); onClose(); }} className={cn(k.btn, "ml-auto h-8 text-white bg-[var(--down)]")}>{L("Confirmer la réinitialisation", "Confirm reset")}</button>}
             </div>

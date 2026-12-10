@@ -3,6 +3,7 @@ import { runBacktest } from "../../engine";
 import type { BacktestOptions, BacktestResult, Portfolio } from "../../engine/types";
 import { cn } from "../../lib/utils";
 
+import { tx, pickLang, intlLocale } from "../../i18n";
 type Lang = "fr" | "en";
 
 /** The portfolios and options of the last backtest, so they can be run again with other fees or rebalancing rules. */
@@ -12,12 +13,12 @@ export interface CostLabBase {
 }
 
 const money = (v: number, lang: Lang, currency: string) =>
-  new Intl.NumberFormat(lang === "fr" ? "fr-FR" : "en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(v);
+  new Intl.NumberFormat(intlLocale(), { style: "currency", currency, maximumFractionDigits: 0 }).format(v);
 const pct = (v: number, lang: Lang, d = 1) => {
   const s = (v * 100).toFixed(d);
-  return (lang === "fr" ? s.replace(".", ",") : s) + (lang === "fr" ? " %" : "%");
+  return (pickLang({ en: s, fr: s.replace(".", ",") })) + (tx("%", " %"));
 };
-const num = (v: number, lang: Lang, d = 2) => (lang === "fr" ? v.toFixed(d).replace(".", ",") : v.toFixed(d));
+const num = (v: number, lang: Lang, d = 2) => (pickLang({ en: v.toFixed(d), fr: v.toFixed(d).replace(".", ",") }));
 
 const NO_FEES: Partial<BacktestOptions> = { annualFeeRate: 0, transactionFeeAmount: 0, tradingCostRate: 0 };
 
@@ -71,10 +72,10 @@ function Chips<T extends string>({ items, value, onChange }: { items: { id: T; l
 }
 
 const Loading = ({ lang }: { lang: Lang }) => (
-  <p className="text-[13px] text-slate-400 py-3">{lang === "fr" ? "Calcul en cours..." : "Calculating..."}</p>
+  <p className="text-[13px] text-slate-400 py-3">{tx("Calculating...", "Calcul en cours...")}</p>
 );
 const Failed = ({ lang }: { lang: Lang }) => (
-  <p className="text-[13px] text-slate-400 py-3">{lang === "fr" ? "Calcul impossible pour le moment." : "Could not calculate right now."}</p>
+  <p className="text-[13px] text-slate-400 py-3">{tx("Could not calculate right now.", "Calcul impossible pour le moment.")}</p>
 );
 
 function Dot({ color }: { color?: string }) {
@@ -104,20 +105,20 @@ function FeeCost({ base, lang, currency, colors }: { base: CostLabBase; lang: La
   const free = out?.free;
   const paid = out?.[`fees-${scenario}`];
 
-  const ownLabel = fr ? "Vos frais" : "Your fees";
+  const ownLabel = tx("Your fees", "Vos frais");
   return (
     <div className="mb-10">
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-        <h3 className="text-[15px] font-semibold text-slate-900">{fr ? "Ce que coûtent vraiment les frais" : "What fees really cost"}</h3>
-        <span className="text-[12px] text-slate-500">{fr ? "Même période, même portefeuille, avec et sans frais" : "Same period, same portfolio, with and without fees"}</span>
+        <h3 className="text-[15px] font-semibold text-slate-900">{tx("What fees really cost", "Ce que coûtent vraiment les frais")}</h3>
+        <span className="text-[12px] text-slate-500">{tx("Same period, same portfolio, with and without fees", "Même période, même portefeuille, avec et sans frais")}</span>
       </div>
       <Chips<S>
         value={scenario}
         onChange={setScenario}
         items={[
           { id: "own", label: ownLabel, disabled: !hasOwn },
-          { id: "etf", label: fr ? "ETF indiciel, 0,2 % par an" : "Index ETF, 0.2% a year" },
-          { id: "bank", label: fr ? "Fonds de banque, 1,5 % par an" : "Bank fund, 1.5% a year" },
+          { id: "etf", label: tx("Index ETF, 0.2% a year", "ETF indiciel, 0,2 % par an") },
+          { id: "bank", label: tx("Bank fund, 1.5% a year", "Fonds de banque, 1,5 % par an") },
         ]}
       />
       {error ? (
@@ -130,12 +131,12 @@ function FeeCost({ base, lang, currency, colors }: { base: CostLabBase; lang: La
             <table className="w-full text-left text-[13.5px]">
               <thead>
                 <tr>
-                  <th>{fr ? "Portefeuille" : "Portfolio"}</th>
-                  <th className="text-right">{fr ? "Sans frais" : "Without fees"}</th>
-                  <th className="text-right">{fr ? "Avec ces frais" : "With these fees"}</th>
-                  <th className="text-right">{fr ? "Coût réel" : "Real cost"}</th>
-                  {!o.inflationAdjusted && <th className="text-right">{fr ? "dont frais payés" : "of which fees paid"}</th>}
-                  <th className="text-right">{fr ? "Part perdue" : "Share lost"}</th>
+                  <th>{tx("Portfolio", "Portefeuille")}</th>
+                  <th className="text-right">{tx("Without fees", "Sans frais")}</th>
+                  <th className="text-right">{tx("With these fees", "Avec ces frais")}</th>
+                  <th className="text-right">{tx("Real cost", "Coût réel")}</th>
+                  {!o.inflationAdjusted && <th className="text-right">{tx("of which fees paid", "dont frais payés")}</th>}
+                  <th className="text-right">{tx("Share lost", "Part perdue")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -164,9 +165,7 @@ function FeeCost({ base, lang, currency, colors }: { base: CostLabBase; lang: La
             </table>
           </div>
           <p className="text-[12px] text-slate-500 mt-2 max-w-[900px]">
-            {fr
-              ? "Le coût réel comprend les frais payés et ce que cet argent aurait rapporté s'il était resté investi. Les frais annuels sont prélevés chaque mois ; les frais de courtage à chaque achat et rééquilibrage."
-              : "The real cost includes the fees paid and what that money would have earned had it stayed invested. Yearly fees are taken monthly; broker fees on each purchase and rebalance."}
+            {tx("The real cost includes the fees paid and what that money would have earned had it stayed invested. Yearly fees are taken monthly; broker fees on each purchase and rebalance.", "Le coût réel comprend les frais payés et ce que cet argent aurait rapporté s'il était resté investi. Les frais annuels sont prélevés chaque mois ; les frais de courtage à chaque achat et rééquilibrage.")}
           </p>
         </>
       )}
@@ -200,8 +199,8 @@ function RebalanceGrid({ base, lang, currency, colors }: { base: CostLabBase; la
     (r) => r.opts.rebalanceFrequency === own.rebalanceFrequency && (r.opts.rebalanceThreshold || 0) === (own.rebalanceThreshold || 0),
   )?.id;
   const rules = useMemo(() => {
-    const list: { id: RuleId; label: string; opts: Partial<BacktestOptions> }[] = RULES.map((r) => ({ id: r.id, label: fr ? r.fr : r.en, opts: r.opts }));
-    if (!ownMatch) list.unshift({ id: "own", label: fr ? "Vos réglages" : "Your settings", opts: {} });
+    const list: { id: RuleId; label: string; opts: Partial<BacktestOptions> }[] = RULES.map((r) => ({ id: r.id, label: pickLang({ en: r.en, fr: r.fr }), opts: r.opts }));
+    if (!ownMatch) list.unshift({ id: "own", label: tx("Your settings", "Vos réglages"), opts: {} });
     return list;
   }, [fr, ownMatch]);
 
@@ -222,8 +221,8 @@ function RebalanceGrid({ base, lang, currency, colors }: { base: CostLabBase; la
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-        <h3 className="text-[15px] font-semibold text-slate-900">{fr ? "Grille de rééquilibrage" : "Rebalancing grid"}</h3>
-        <span className="text-[12px] text-slate-500">{fr ? "Même portefeuille, chaque règle de rééquilibrage, avec vos frais" : "Same portfolio, every rebalancing rule, with your fees"}</span>
+        <h3 className="text-[15px] font-semibold text-slate-900">{tx("Rebalancing grid", "Grille de rééquilibrage")}</h3>
+        <span className="text-[12px] text-slate-500">{tx("Same portfolio, every rebalancing rule, with your fees", "Même portefeuille, chaque règle de rééquilibrage, avec vos frais")}</span>
       </div>
       {multi.length > 1 && <Chips value={pid} onChange={setPid} items={multi.map((p) => ({ id: p.id, label: p.name }))} />}
       {error ? (
@@ -239,15 +238,15 @@ function RebalanceGrid({ base, lang, currency, colors }: { base: CostLabBase; la
                   <th>
                     <span className="inline-flex items-center gap-2">
                       {portfolio && <Dot color={colors[portfolio.name]} />}
-                      {fr ? "Rééquilibrer" : "Rebalance"}
+                      {tx("Rebalance", "Rééquilibrer")}
                     </span>
                   </th>
-                  <th className="text-right">{fr ? "Rendement annuel" : "Annual return"}</th>
-                  <th className="text-right">{fr ? "Volatilité" : "Volatility"}</th>
-                  <th className="text-right">{fr ? "Perte max." : "Max. loss"}</th>
+                  <th className="text-right">{tx("Annual return", "Rendement annuel")}</th>
+                  <th className="text-right">{tx("Volatility", "Volatilité")}</th>
+                  <th className="text-right">{tx("Max. loss", "Perte max.")}</th>
                   <th className="text-right">Sharpe</th>
-                  <th className="text-right">{fr ? "Valeur finale" : "Final value"}</th>
-                  <th className="text-right">{fr ? "Rééquilibrages" : "Rebalances"}</th>
+                  <th className="text-right">{tx("Final value", "Valeur finale")}</th>
+                  <th className="text-right">{tx("Rebalances", "Rééquilibrages")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -258,7 +257,7 @@ function RebalanceGrid({ base, lang, currency, colors }: { base: CostLabBase; la
                     <tr key={r.id}>
                       <td>
                         {r.label}
-                        {mine && r.id !== "own" && <span className="ml-2 text-[11px] text-slate-400">{fr ? "vos réglages" : "your settings"}</span>}
+                        {mine && r.id !== "own" && <span className="ml-2 text-[11px] text-slate-400">{tx("your settings", "vos réglages")}</span>}
                       </td>
                       <td className={cn("text-right tabular-nums", strong(m.cagr === bestCagr))}>{pct(m.cagr, lang, 2)}</td>
                       <td className="text-right tabular-nums">{pct(m.volatility, lang)}</td>
@@ -273,9 +272,7 @@ function RebalanceGrid({ base, lang, currency, colors }: { base: CostLabBase; la
             </table>
           </div>
           <p className="text-[12px] text-slate-500 mt-2 max-w-[900px]">
-            {fr
-              ? "En gras, le meilleur résultat de chaque colonne. Une règle par écart rééquilibre seulement quand un actif s'éloigne de sa cible de plus de 5 ou 10 points : moins d'opérations, donc moins de frais."
-              : "In bold, the best result of each column. A drift rule only rebalances when an asset moves more than 5 or 10 points from its target: fewer trades, so fewer fees."}
+            {tx("In bold, the best result of each column. A drift rule only rebalances when an asset moves more than 5 or 10 points from its target: fewer trades, so fewer fees.", "En gras, le meilleur résultat de chaque colonne. Une règle par écart rééquilibre seulement quand un actif s'éloigne de sa cible de plus de 5 ou 10 points : moins d'opérations, donc moins de frais.")}
           </p>
         </>
       )}

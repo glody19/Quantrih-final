@@ -16,7 +16,8 @@ export function CandleBackdrop({ dark = true, colored = false, opacity = 1, clas
     const off = shift % gap;
     let prev: [number, number] | null = null;
     for (let k = 0; k * gap - off < w + gap; k++) {
-      const i = (first + k) % TAPE.length;
+      const i = (((first + k) % TAPE.length) + TAPE.length) % TAPE.length;
+      if (!Number.isFinite(i)) break;
       const c = TAPE[i];
       const x = k * gap - off;
       const fx = x / w;

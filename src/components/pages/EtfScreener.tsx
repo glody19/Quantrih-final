@@ -5,6 +5,7 @@ import { cn } from "../../lib/utils";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { ETF_UNIVERSE, type Etf, type EtfClass, type EtfStrategy } from "../../data/etfUniverse";
 
+import { tx, pickLang, intlLocale } from "../../i18n";
 const COLS = [["m6", "6M", "6 mois"], ["y1", "1Y", "1 an"], ["y3", "3Y", "3 ans"], ["y5", "5Y", "5 ans"]] as const;
 type Key = (typeof COLS)[number][0];
 type Perf = Partial<Record<Key, number | null>> & { asOf?: string };
@@ -139,7 +140,7 @@ function Mini({ title, list, value }: { title: string; list: Etf[]; value: (e: E
 export function EtfScreener() {
   const { language } = useTranslation();
   const lang: "en" | "fr" = language === "fr" ? "fr" : "en";
-  const t: Labels = T[lang];
+  const t: Labels = pickLang(T, lang);
   const [perf, setPerf] = useState<Record<string, Perf | null>>({});
   const [cls, setCls] = useState<EtfClass | "all">("all");
   const [strategy, setStrategy] = useState<EtfStrategy | "all">("all");
@@ -193,14 +194,14 @@ export function EtfScreener() {
   );
 
   const compareRows: [string, (e: Etf) => React.ReactNode][] = [
-    [t.exposure, (e) => e.focus[lang]],
+    [t.exposure, (e) => pickLang(e.focus, lang)],
     [t.issuer, (e) => e.issuer],
     [t.rangeCol, (e) => e.wrapper],
     [t.domicile, (e) => e.domicile || "-"],
     [t.ter, (e) => (isNum(e.ter) ? `${e.ter.toFixed(2)}%` : "-")],
     [t.policy, policy],
     [t.repl, repl],
-    ...COLS.map(([k, en, fr]): [string, (e: Etf) => React.ReactNode] => [lang === "fr" ? fr : en, (e) => <span className={cn("font-semibold tabular-nums", tone(perf[e.s]?.[k]))}>{pct(perf[e.s]?.[k])}</span>]),
+    ...COLS.map(([k, en, fr]): [string, (e: Etf) => React.ReactNode] => [tx(en, fr), (e) => <span className={cn("font-semibold tabular-nums", tone(perf[e.s]?.[k]))}>{pct(perf[e.s]?.[k])}</span>]),
   ];
 
   return (
@@ -292,7 +293,7 @@ export function EtfScreener() {
           <div className={cn(CARD, "mt-5 p-3 sm:p-5 overflow-x-auto")}>
             <p className="mb-3 flex justify-between text-[12px] font-semibold uppercase tracking-[0.12em] text-slate-500 min-h-[18px]">
               <span>{rows.length} {t.results}</span>
-              <span>{asOf ? `${t.updated}: ${new Date(asOf).toLocaleDateString(lang === "fr" ? "fr-BE" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}` : ""}</span>
+              <span>{asOf ? `${t.updated}: ${new Date(asOf).toLocaleDateString(intlLocale(), { day: "numeric", month: "long", year: "numeric" })}` : ""}</span>
             </p>
             <table className="w-full min-w-[900px] text-[13px] sm:text-[14px] border-separate border-spacing-y-[3px]">
               <thead>
@@ -303,7 +304,7 @@ export function EtfScreener() {
                   <th className="pb-2 w-[6%] text-center">{sortBtn("ter", t.ter)}</th>
                   <th className="text-center font-medium pb-2 w-[6%]">{t.policy}</th>
                   <th className="text-center font-medium pb-2 w-[8%]">{t.repl}</th>
-                  {COLS.map(([k, en, fr]) => <th key={k} className="pb-2 w-[7%] text-center">{sortBtn(k, lang === "fr" ? fr : en)}</th>)}
+                  {COLS.map(([k, en, fr]) => <th key={k} className="pb-2 w-[7%] text-center">{sortBtn(k, tx(en, fr))}</th>)}
                 </tr>
               </thead>
               <tbody>
@@ -316,7 +317,7 @@ export function EtfScreener() {
                         <span className="font-semibold text-slate-900">{e.n}</span>
                         <span className="block text-[11px] sm:text-xs text-slate-500">{e.s} · {e.issuer} · {e.wrapper}</span>
                       </td>
-                      <td className="px-2 text-[#1B3F72] leading-tight">{e.focus[lang]}</td>
+                      <td className="px-2 text-[#1B3F72] leading-tight">{pickLang(e.focus, lang)}</td>
                       <td className="text-center tabular-nums text-slate-700">{isNum(e.ter) ? `${e.ter.toFixed(2)}%` : "-"}</td>
                       <td className="text-center text-slate-600">{policy(e)}</td>
                       <td className="text-center text-slate-600">{repl(e)}</td>

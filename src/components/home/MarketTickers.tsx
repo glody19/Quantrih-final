@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { cn } from "../../lib/utils";
 import { FAMOUS_ALLOCATIONS } from "../../data/famousAllocations";
 
+import { tx } from "../../i18n";
 type Item = { key: string; name: string; sub?: string; value: number; icon?: string; onClick?: () => void };
 
 /** One scrolling row. The label stays small in the corner; names are the readable part. */
@@ -58,7 +59,7 @@ export function MarketTickers({ fr }: { fr: boolean }) {
   if (allocItems.length === 0) return null;
   return (
     <div className="w-full bg-[#06111A] border-y border-white/10 pt-2 pb-1">
-      <Row label={fr ? "Allocations · depuis le 1er janv." : "Allocations · YTD"} items={allocItems} seconds={Math.max(28, allocItems.length * 3)} />
+      <Row label={tx("Allocations · YTD", "Allocations · depuis le 1er janv.")} items={allocItems} seconds={Math.max(28, allocItems.length * 3)} />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { usePaper, useFormat, k, sign, Badge, Empty, Seg } from "./ctx";
 import { describe, CLASS_COLORS, type AssetClass, type Kind } from "./universe";
 import { cashCcy, fmtQty, unit } from "./engine";
 
+import { tx } from "../../i18n";
 export interface Row {
   s: string; name: string; qty: number; ccy: string; price?: number; pct?: number; valueLocal: number; valueEur: number;
   costEur: number; avgLocal: number; gain: number; gainPct: number; day: number; kind: Kind; cls: AssetClass; region: string; x: string;
@@ -65,7 +66,7 @@ export function PortfolioView() {
     const add = (key: string, label: string, v: number, color: string) => { const o = m.get(key); if (o) o.v += v; else m.set(key, { label, v, color }); };
     const pal = ["#3B82F6", "#14B8A6", "#EAB308", "#A855F7", "#F97316", "#EC4899", "#64748B", "#22C55E"];
     pf.rows.forEach((r) => {
-      if (split === "cls") add(r.cls, CLASS_LABEL[r.cls][fr ? 0 : 1], r.valueEur, CLASS_COLORS[r.cls]);
+      if (split === "cls") add(r.cls, tx(CLASS_LABEL[r.cls][1], CLASS_LABEL[r.cls][0]), r.valueEur, CLASS_COLORS[r.cls]);
       else if (split === "ccy") add(cashCcy(r.ccy), cashCcy(r.ccy), r.valueEur, "");
       else add(r.region, REGION_LABEL[r.region]?.[fr ? 0 : 1] || r.region, r.valueEur, "");
     });
@@ -176,7 +177,7 @@ export function PortfolioView() {
               </tr></thead>
               {groups.map(([kind, rows]) => (
                 <tbody key={kind}>
-                  <tr><td colSpan={10} className={cn("px-5 pt-3 pb-1 text-[11.5px] font-extrabold uppercase tracking-[0.08em]", k.sub)}>{KIND_LABEL[kind][fr ? 0 : 1]}</td></tr>
+                  <tr><td colSpan={10} className={cn("px-5 pt-3 pb-1 text-[11.5px] font-extrabold uppercase tracking-[0.08em]", k.sub)}>{tx(KIND_LABEL[kind][1], KIND_LABEL[kind][0])}</td></tr>
                   {rows.map((r) => (
                     <tr key={r.s} className={cn("border-t border-[var(--line)] cursor-pointer", k.hover)} onClick={() => P.openProduct(r.s)}>
                       <td className="px-5 py-2.5"><div className="flex items-center gap-3 min-w-0"><Badge symbol={r.s} /><div className="min-w-0"><b className="block truncate max-w-[260px]">{r.name}</b><span className={cn("text-[12px]", k.sub)}>{r.s} · {r.x}</span></div></div></td>

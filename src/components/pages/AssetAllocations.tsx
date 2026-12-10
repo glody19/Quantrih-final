@@ -130,6 +130,7 @@ interface AllocRow {
 
 import { runBacktest as engineRunBacktest } from "../../engine";
 
+import { tx } from "../../i18n";
 export function AssetAllocations({
   baseCcy,
   onNavigate,
@@ -1469,8 +1470,8 @@ export function AssetAllocations({
               </div>
               <div className="space-y-1.5">
                 <TooltipLabel
-                  label={language === "fr" ? "Versements ou retraits" : "Contributions or withdrawals"}
-                  tooltip={language === "fr" ? "Ajouter de l'argent régulièrement, en retirer, ou ne rien faire. Un retrait vend la même part de chaque actif." : "Add money on a schedule, take money out, or do neither. A withdrawal sells the same share of every holding."}
+                  label={tx("Contributions or withdrawals", "Versements ou retraits")}
+                  tooltip={tx("Add money on a schedule, take money out, or do neither. A withdrawal sells the same share of every holding.", "Ajouter de l'argent régulièrement, en retirer, ou ne rien faire. Un retrait vend la même part de chaque actif.")}
                 />
                 <CustomSelect
                   value={cashflowType}
@@ -1478,15 +1479,15 @@ export function AssetAllocations({
                   className="w-full bg-surface-2 border border-border rounded-[1.5rem] px-4 py-2.5 text-base font-bold cursor-pointer outline-none focus:border-pv-blue transition-colors"
                 >
                   <option value="none">{t("aa.none")}</option>
-                  <option value="contribute">{language === "fr" ? "Ajouter de l'argent" : "Add money"}</option>
-                  <option value="withdraw">{language === "fr" ? "Retirer de l'argent" : "Withdraw money"}</option>
+                  <option value="contribute">{tx("Add money", "Ajouter de l'argent")}</option>
+                  <option value="withdraw">{tx("Withdraw money", "Retirer de l'argent")}</option>
                 </CustomSelect>
               </div>
               {cashflowType !== "none" && (
                 <>
                   <div className="space-y-1.5">
                     <TooltipLabel
-                      label={language === "fr" ? "Montant par versement" : "Amount each time"}
+                      label={tx("Amount each time", "Montant par versement")}
                       tooltip={t("aa.tt.cont")}
                     />
                     <input
@@ -1499,7 +1500,7 @@ export function AssetAllocations({
                   </div>
                   <div className="space-y-1.5">
                     <TooltipLabel
-                      label={language === "fr" ? "Fréquence" : "Frequency"}
+                      label={tx("Frequency", "Fréquence")}
                       tooltip={t("aa.tt.freq")}
                     />
                     <CustomSelect
@@ -1531,11 +1532,11 @@ export function AssetAllocations({
               </div>
               <div className="space-y-1.5">
                 <TooltipLabel
-                  label={language === "fr" ? "Bandes de rééquilibrage" : "Rebalancing bands"}
-                  tooltip={language === "fr" ? "Rééquilibre aussi dès qu'un actif s'écarte de sa cible de plus de cet écart, en plus du calendrier choisi." : "Also rebalances as soon as an asset drifts from its target by more than this, on top of the schedule."}
+                  label={tx("Rebalancing bands", "Bandes de rééquilibrage")}
+                  tooltip={tx("Also rebalances as soon as an asset drifts from its target by more than this, on top of the schedule.", "Rééquilibre aussi dès qu'un actif s'écarte de sa cible de plus de cet écart, en plus du calendrier choisi.")}
                 />
                 <CustomSelect value={Number(rebalanceThreshold)} onChange={(e: any) => setRebalanceThreshold(Number(e.target.value))} className="w-full bg-surface-2 border border-border rounded-[1.5rem] px-4 py-2.5 text-base font-bold cursor-pointer outline-none focus:border-pv-blue transition-colors">
-                  <option value={0}>{language === "fr" ? "Aucune" : "None"}</option>
+                  <option value={0}>{tx("None", "Aucune")}</option>
                   <option value={5}>± 5 %</option>
                   <option value={10}>± 10 %</option>
                   <option value={20}>± 20 %</option>
@@ -1543,8 +1544,8 @@ export function AssetAllocations({
               </div>
               <div className="space-y-1.5">
                 <TooltipLabel
-                  label={language === "fr" ? "Frais annuels (%)" : "Annual fees (%)"}
-                  tooltip={language === "fr" ? "Frais courants des fonds (TER) et de garde, prélevés chaque mois sur le portefeuille. 0,2 % est typique pour des ETF indiciels." : "Fund running costs (TER) and custody, taken monthly from the portfolio. 0.2% is typical for index ETFs."}
+                  label={tx("Annual fees (%)", "Frais annuels (%)")}
+                  tooltip={tx("Fund running costs (TER) and custody, taken monthly from the portfolio. 0.2% is typical for index ETFs.", "Frais courants des fonds (TER) et de garde, prélevés chaque mois sur le portefeuille. 0,2 % est typique pour des ETF indiciels.")}
                 />
                 <input type="number" step={0.05} min={0} value={annualFeePct} onChange={(e) => setAnnualFeePct(Math.max(0, Number(e.target.value) || 0))} className="w-full bg-surface-2 border border-border rounded-[1.5rem] px-4 py-2.5 text-base font-mono font-bold outline-none focus:border-pv-blue transition-colors" />
               </div>

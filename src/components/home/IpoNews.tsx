@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 
+import { intlLocale } from "../../i18n";
 type News = { id: string; headline: string; source: string; url: string; datetime: number; image: string | null };
 
 // Headlines that are really about listings, not about any company that happens to mention an IPO
@@ -37,7 +38,7 @@ export function IpoNews({ fr, stacked = false }: { fr: boolean; stacked?: boolea
   const [first, ...all] = items;
   // stacked (beside another block): the lead story on top, then a shorter list
   const rest = stacked ? all.slice(0, 3) : all;
-  const when = (t: number) => new Date(t * 1000).toLocaleDateString(fr ? "fr-BE" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const when = (t: number) => new Date(t * 1000).toLocaleDateString(intlLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   return (
     <div className={stacked ? "grid gap-3" : "grid lg:grid-cols-[1.15fr_1fr] gap-6 items-stretch"}>

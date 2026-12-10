@@ -47,6 +47,7 @@ import { ASSET_DATA } from "../../constants";
 import { InfoTooltip } from "../ui/InfoTooltip";
 import { CustomSelect } from "../ui/CustomSelect";
 
+import { tx, pickLang } from "../../i18n";
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -570,7 +571,7 @@ const localLabels: Record<string, Record<string, string>> = {
 export function MonteCarlo({ baseCcy }: { baseCcy: string }) {
   const { t, language } = useTranslation();
   const { limits: planLimits } = usePlan();
-  const currentLabels = localLabels[language] || localLabels["en"];
+  const currentLabels = pickLang(localLabels, language) || localLabels["en"];
   const [activeMainView, setActiveMainView] = useState<"simulator" | "dashboard">("simulator");
   const [user] = useAuthState(auth);
 
@@ -1419,8 +1420,8 @@ export function MonteCarlo({ baseCcy }: { baseCcy: string }) {
                 {taxTreatment === "post_tax" && (
                   <div className="space-y-1.5 focus-within:text-pv-blue">
                   <TooltipLabel
-                    label={language === "fr" ? "Taux d'imposition des gains (%)" : "Tax rate on gains (%)"}
-                    tooltip={language === "fr" ? "Part de chaque année de gain prélevée en impôt (compte titres taxable)." : "Share of each year's investment gain paid in tax (taxable account)."}
+                    label={tx("Tax rate on gains (%)", "Taux d'imposition des gains (%)")}
+                    tooltip={tx("Share of each year's investment gain paid in tax (taxable account).", "Part de chaque année de gain prélevée en impôt (compte titres taxable).")}
                   />
                   <input
                     type="number"
@@ -1434,8 +1435,8 @@ export function MonteCarlo({ baseCcy }: { baseCcy: string }) {
                 )}
                 <div className="space-y-1.5 focus-within:text-pv-blue">
                   <TooltipLabel
-                    label={language === "fr" ? "Frais annuels (%)" : "Annual fees (%)"}
-                    tooltip={language === "fr" ? "Frais de gestion des fonds et de conseil, prélevés chaque mois sur le capital." : "Fund and advice costs, taken monthly from the capital."}
+                    label={tx("Annual fees (%)", "Frais annuels (%)")}
+                    tooltip={tx("Fund and advice costs, taken monthly from the capital.", "Frais de gestion des fonds et de conseil, prélevés chaque mois sur le capital.")}
                   />
                   <input
                     type="number"
@@ -1448,8 +1449,8 @@ export function MonteCarlo({ baseCcy }: { baseCcy: string }) {
                 </div>
                 <div className="space-y-1.5 focus-within:text-pv-blue">
                   <TooltipLabel
-                    label={language === "fr" ? "Inflation supposée (% par an)" : "Assumed inflation (% per year)"}
-                    tooltip={language === "fr" ? "Sert à indexer les montants fixes quand l'ajustement à l'inflation est activé." : "Used to index fixed amounts when inflation adjustment is on."}
+                    label={tx("Assumed inflation (% per year)", "Inflation supposée (% par an)")}
+                    tooltip={tx("Used to index fixed amounts when inflation adjustment is on.", "Sert à indexer les montants fixes quand l'ajustement à l'inflation est activé.")}
                   />
                   <input
                     type="number"

@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { Search } from "lucide-react";
 import { cn } from "../../lib/utils";
 
+import { tx, intlLocale } from "../../i18n";
 const CARD = "rounded-[1.5rem] bg-white shadow-[0_18px_50px_-36px_rgba(6,18,27,0.35)]";
 
 type Venue = { mpid: string; name: string; shares: number; trades: number; notional: number };
@@ -11,14 +12,14 @@ type Stock = { symbol: string; name: string; week: string; total: number; venues
 
 const fmt = (n: number, lang: string) => {
   const a = Math.abs(n);
-  const loc = lang === "fr" ? "fr-BE" : "en-GB";
-  if (a >= 1e12) return (n / 1e12).toLocaleString(loc, { maximumFractionDigits: 2 }) + (lang === "fr" ? " Bn" : " tn");
-  if (a >= 1e9) return (n / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang === "fr" ? " Md" : " bn");
+  const loc = intlLocale();
+  if (a >= 1e12) return (n / 1e12).toLocaleString(loc, { maximumFractionDigits: 2 }) + (tx(" tn", " Bn"));
+  if (a >= 1e9) return (n / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (tx(" bn", " Md"));
   if (a >= 1e6) return (n / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 }) + " M";
   if (a >= 1e3) return (n / 1e3).toLocaleString(loc, { maximumFractionDigits: 1 }) + " k";
   return n.toLocaleString(loc);
 };
-const day = (d: string, lang: string) => new Date(d + "T00:00:00Z").toLocaleDateString(lang === "fr" ? "fr-BE" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const day = (d: string, lang: string) => new Date(d + "T00:00:00Z").toLocaleDateString(intlLocale(), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 // "UBSA UBS ATS" -> "UBS ATS"
 const clean = (v: Venue) => (v.name || v.mpid).replace(new RegExp(`^${v.mpid}\\s+`), "");
 
@@ -49,7 +50,7 @@ export function OffExchangeData({ lang }: { lang: "en" | "fr" }) {
   const maxH = data && data !== "error" ? Math.max(1, ...data.history.map((h) => h.shares)) : 1;
 
   if (data === "error") {
-    return <p className="mt-6 text-[14px] text-slate-500">{fr ? "Les données hebdomadaires ne sont pas disponibles pour le moment." : "Weekly data is not available right now."}</p>;
+    return <p className="mt-6 text-[14px] text-slate-500">{tx("Weekly data is not available right now.", "Les données hebdomadaires ne sont pas disponibles pour le moment.")}</p>;
   }
 
   return (
@@ -57,9 +58,9 @@ export function OffExchangeData({ lang }: { lang: "en" | "fr" }) {
       {/* key figures */}
       <div className="grid sm:grid-cols-3 gap-5">
         {[
-          [fr ? "Actions échangées en dark pool" : "Shares traded in dark pools", data ? fmt(atsTotal, lang) : ""],
-          [fr ? "Nombre de plateformes actives" : "Active venues", data ? String(data.venues.length) : ""],
-          [fr ? "Taille moyenne d'une transaction" : "Average trade size", data ? `${Math.round(atsTotal / Math.max(1, data.venues.reduce((a, v) => a + v.trades, 0))).toLocaleString(fr ? "fr-BE" : "en-GB")} ${fr ? "actions" : "shares"}` : ""],
+          [tx("Shares traded in dark pools", "Actions échangées en dark pool"), data ? fmt(atsTotal, lang) : ""],
+          [tx("Active venues", "Nombre de plateformes actives"), data ? String(data.venues.length) : ""],
+          [tx("Average trade size", "Taille moyenne d'une transaction"), data ? `${Math.round(atsTotal / Math.max(1, data.venues.reduce((a, v) => a + v.trades, 0))).toLocaleString(intlLocale())} ${tx("shares", "actions")}` : ""],
         ].map(([l, v], i) => (
           <motion.div key={l} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.12 }} className={cn(CARD, "p-5")}>
             <span className="block text-[12px] font-semibold uppercase tracking-[0.12em] text-slate-500">{l}</span>
@@ -72,17 +73,17 @@ export function OffExchangeData({ lang }: { lang: "en" | "fr" }) {
         {/* ranking of venues */}
         <div className={cn(CARD, "p-4 sm:p-5 overflow-x-auto")}>
           <div className="flex items-baseline justify-between gap-3 mb-3">
-            <h3 className="text-[17px] font-semibold text-slate-900">{fr ? "Les plus grands dark pools américains" : "Largest US dark pools"}</h3>
-            {data && <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-slate-500">{fr ? "Semaine du" : "Week of"} {day(data.week, lang)}</span>}
+            <h3 className="text-[17px] font-semibold text-slate-900">{tx("Largest US dark pools", "Les plus grands dark pools américains")}</h3>
+            {data && <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-slate-500">{tx("Week of", "Semaine du")} {day(data.week, lang)}</span>}
           </div>
           <table className="w-full min-w-[520px] text-[13px] sm:text-[14px] border-separate border-spacing-y-[3px]">
             <thead>
               <tr className="text-[12.5px] text-slate-500">
-                <th className="w-7" /><th className="text-left font-medium pb-1">{fr ? "Plateforme" : "Venue"}</th>
-                <th className="text-right font-medium pb-1 px-2">{fr ? "Actions" : "Shares"}</th>
-                <th className="text-right font-medium pb-1 px-2">{fr ? "Transactions" : "Trades"}</th>
-                <th className="text-right font-medium pb-1 px-2">{fr ? "Montant" : "Notional"}</th>
-                <th className="text-left font-medium pb-1 pl-3 w-[26%]">{fr ? "Part" : "Share"}</th>
+                <th className="w-7" /><th className="text-left font-medium pb-1">{tx("Venue", "Plateforme")}</th>
+                <th className="text-right font-medium pb-1 px-2">{tx("Shares", "Actions")}</th>
+                <th className="text-right font-medium pb-1 px-2">{tx("Trades", "Transactions")}</th>
+                <th className="text-right font-medium pb-1 px-2">{tx("Notional", "Montant")}</th>
+                <th className="text-left font-medium pb-1 pl-3 w-[26%]">{tx("Share", "Part")}</th>
               </tr>
             </thead>
             <tbody>
@@ -115,8 +116,8 @@ export function OffExchangeData({ lang }: { lang: "en" | "fr" }) {
         <div className="grid gap-6 content-start">
           {/* weekly history */}
           <div className={cn(CARD, "p-4 sm:p-5")}>
-            <h3 className="text-[17px] font-semibold text-slate-900">{fr ? "Volume hebdomadaire en dark pool" : "Weekly dark pool volume"}</h3>
-            <p className="text-[12.5px] text-slate-500">{fr ? "Actions échangées, toutes plateformes" : "Shares traded, all venues"}</p>
+            <h3 className="text-[17px] font-semibold text-slate-900">{tx("Weekly dark pool volume", "Volume hebdomadaire en dark pool")}</h3>
+            <p className="text-[12.5px] text-slate-500">{tx("Shares traded, all venues", "Actions échangées, toutes plateformes")}</p>
             <div className="mt-4 h-[150px] flex items-end gap-[3px]">
               {data && data.history.map((h, i) => (
                 <div key={h.week} className="group relative flex-1 h-full flex items-end">
@@ -129,19 +130,19 @@ export function OffExchangeData({ lang }: { lang: "en" | "fr" }) {
 
           {/* per stock lookup */}
           <div className={cn(CARD, "p-4 sm:p-5")}>
-            <h3 className="text-[17px] font-semibold text-slate-900">{fr ? "Une action dans les dark pools" : "One stock in the dark pools"}</h3>
+            <h3 className="text-[17px] font-semibold text-slate-900">{tx("One stock in the dark pools", "Une action dans les dark pools")}</h3>
             <form onSubmit={(e) => { e.preventDefault(); lookup(q); }} className="mt-3 flex gap-2">
               <span className="relative flex-1">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="AAPL, NVDA, SPY..." className="w-full pl-9 pr-3 py-2 rounded-full bg-slate-50 text-[14px] outline-none focus:ring-2 focus:ring-[#1B3F72]/25 uppercase" />
               </span>
-              <button className="px-4 py-2 rounded-full bg-[#0C2233] text-white text-[13px] font-semibold">{fr ? "Voir" : "Show"}</button>
+              <button className="px-4 py-2 rounded-full bg-[#0C2233] text-white text-[13px] font-semibold">{tx("Show", "Voir")}</button>
             </form>
             {stock === "loading" && <div className="mt-4 h-32 rounded-xl bg-slate-50 animate-pulse" />}
-            {stock === "error" && <p className="mt-4 text-[13.5px] text-slate-500">{fr ? "Aucune donnée pour ce ticker. Les données couvrent les actions américaines." : "No data for this ticker. The data covers US-listed stocks."}</p>}
+            {stock === "error" && <p className="mt-4 text-[13.5px] text-slate-500">{tx("No data for this ticker. The data covers US-listed stocks.", "Aucune donnée pour ce ticker. Les données couvrent les actions américaines.")}</p>}
             {stock && typeof stock === "object" && (
               <div className="mt-4">
-                <p className="text-[13.5px] text-slate-600"><b className="text-slate-900">{stock.name || stock.symbol}</b> · {fmt(stock.total, lang)} {fr ? "actions en dark pool, semaine du" : "shares in dark pools, week of"} {day(stock.week, lang)}</p>
+                <p className="text-[13.5px] text-slate-600"><b className="text-slate-900">{stock.name || stock.symbol}</b> · {fmt(stock.total, lang)} {tx("shares in dark pools, week of", "actions en dark pool, semaine du")} {day(stock.week, lang)}</p>
                 <div className="mt-3 grid gap-1.5">
                   {stock.venues.slice(0, 6).map((v) => (
                     <div key={v.mpid} className="flex items-center gap-3 text-[13px]">
@@ -156,9 +157,7 @@ export function OffExchangeData({ lang }: { lang: "en" | "fr" }) {
           </div>
         </div>
       </div>
-      <p className="text-[12px] text-slate-500">{fr
-        ? "Systèmes de négociation alternatifs américains, actions NMS. Données publiées par la FINRA avec un délai de plusieurs semaines : la semaine affichée est la dernière disponible. Les wholesalers ne sont pas inclus."
-        : "US alternative trading systems, NMS stocks. Data published by FINRA with a delay of several weeks: the week shown is the latest available. Wholesalers are not included."}</p>
+      <p className="text-[12px] text-slate-500">{tx("US alternative trading systems, NMS stocks. Data published by FINRA with a delay of several weeks: the week shown is the latest available. Wholesalers are not included.", "Systèmes de négociation alternatifs américains, actions NMS. Données publiées par la FINRA avec un délai de plusieurs semaines : la semaine affichée est la dernière disponible. Les wholesalers ne sont pas inclus.")}</p>
     </div>
   );
 }

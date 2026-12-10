@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useInView } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "../../lib/utils";
 
+import { tx, intlLocale } from "../../i18n";
 const SERIES = [
   { s: "NVDA", n: "Nvidia", c: "#1B3F72", d: "nvidia.com" },
   { s: "AAPL", n: "Apple", c: "#18B8A0", d: "apple.com" },
@@ -116,7 +117,7 @@ export function RelativeCompare({ fr, onOpen }: { fr: boolean; onOpen: () => voi
   };
   const ranking = shown.map((x) => ({ ...x, last: data[x.s][data[x.s].length - 1].v })).sort((a, b) => b.last - a.last);
   const hoverT = geo && hover !== null ? geo.t0 + ((hover - PAD.l) / (W - PAD.l - PAD.r)) * (geo.t1 - geo.t0) : null;
-  const hoverLabel = hoverT !== null ? new Date(hoverT).toLocaleDateString(fr ? "fr-BE" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : null;
+  const hoverLabel = hoverT !== null ? new Date(hoverT).toLocaleDateString(intlLocale(), { day: "numeric", month: "short", year: "numeric" }) : null;
   // Figures shown in the table: today's quote, or the close at the date under the cursor
   const figures = (sym: string, q: Quote) => {
     const pts = data[sym];
@@ -228,22 +229,22 @@ export function RelativeCompare({ fr, onOpen }: { fr: boolean; onOpen: () => voi
       {Object.keys(quotes).length > 0 && (
         <>
         <div className="mt-5 flex items-center justify-between gap-3 text-xs">
-          <span className={cn("font-semibold uppercase tracking-[0.14em]", hoverLabel ? "text-[#1B3F72]" : "text-slate-500")}>{hoverLabel ? `${fr ? "Au" : "On"} ${hoverLabel}` : (fr ? "Aujourd'hui" : "Today")}</span>
-          <span className="text-slate-400 hidden sm:inline">{fr ? "Passez la souris sur le graphique pour voir les prix à une date" : "Move over the chart to see prices on any date"}</span>
+          <span className={cn("font-semibold uppercase tracking-[0.14em]", hoverLabel ? "text-[#1B3F72]" : "text-slate-500")}>{hoverLabel ? `${tx("On", "Au")} ${hoverLabel}` : (tx("Today", "Aujourd'hui"))}</span>
+          <span className="text-slate-400 hidden sm:inline">{tx("Move over the chart to see prices on any date", "Passez la souris sur le graphique pour voir les prix à une date")}</span>
         </div>
         <div className="mt-3 overflow-x-auto rounded-2xl bg-slate-50/60">
           <table className="w-full min-w-[760px] text-[13px]">
             <thead className="bg-slate-50 text-[11px] uppercase tracking-[0.12em] text-slate-500">
               <tr>
-                <th className="sticky left-0 z-10 bg-slate-50 text-left font-semibold px-4 py-3">{fr ? "Actif" : "Asset"}</th>
-                <th className="text-right font-semibold px-3">{fr ? "Prix" : "Price"}</th>
-                <th className="text-right font-semibold px-3">{fr ? "Jour" : "Day"}</th>
+                <th className="sticky left-0 z-10 bg-slate-50 text-left font-semibold px-4 py-3">{tx("Asset", "Actif")}</th>
+                <th className="text-right font-semibold px-3">{tx("Price", "Prix")}</th>
+                <th className="text-right font-semibold px-3">{tx("Day", "Jour")}</th>
                 <th className="text-right font-semibold px-3">{period.l}</th>
-                <th className="text-right font-semibold px-3">{fr ? "Capitalisation" : "Market cap"}</th>
+                <th className="text-right font-semibold px-3">{tx("Market cap", "Capitalisation")}</th>
                 <th className="text-right font-semibold px-3">Volume</th>
-                <th className="text-center font-semibold px-3">{fr ? "Fourchette 52 sem." : "52-week range"}</th>
+                <th className="text-center font-semibold px-3">{tx("52-week range", "Fourchette 52 sem.")}</th>
                 <th className="text-right font-semibold px-3">{fr ? "Div." : "Div."}</th>
-                <th className="text-right font-semibold px-4">{fr ? "Cotée depuis" : "Listed since"}</th>
+                <th className="text-right font-semibold px-4">{tx("Listed since", "Cotée depuis")}</th>
               </tr>
             </thead>
             <tbody>
@@ -267,7 +268,7 @@ export function RelativeCompare({ fr, onOpen }: { fr: boolean; onOpen: () => voi
                     <td className={cn("text-right px-3 font-mono tabular-nums transition-colors", hoverLabel && "bg-[#1B3F72]/[0.05]", f.day == null ? "text-slate-400" : f.day >= 0 ? "text-emerald-600" : "text-[#9F1239]")}>{f.day == null ? "-" : `${f.day >= 0 ? "+" : ""}${f.day.toFixed(2)}%`}</td>
                     <td className={cn("text-right px-3 font-mono tabular-nums font-semibold transition-colors", hoverLabel && "bg-[#1B3F72]/[0.05]", per == null ? "text-slate-400" : per >= 0 ? "text-emerald-600" : "text-[#9F1239]")}>{per == null ? "-" : `${per >= 0 ? "+" : ""}${per.toFixed(1)}%`}</td>
                     <td className="text-right px-3 font-mono tabular-nums text-slate-700">{big(q.cap)}</td>
-                    <td className="text-right px-3 font-mono tabular-nums text-slate-700" title={q.avgVol ? `${fr ? "Moyenne 3 mois" : "3-month average"}: ${big(q.avgVol)}` : undefined}>{big(q.vol)}</td>
+                    <td className="text-right px-3 font-mono tabular-nums text-slate-700" title={q.avgVol ? `${tx("3-month average", "Moyenne 3 mois")}: ${big(q.avgVol)}` : undefined}>{big(q.vol)}</td>
                     <td className="px-3">
                       {pos == null ? <span className="block text-center text-slate-400">-</span> : (
                         <span className="flex items-center gap-2 text-[11px] font-mono text-slate-500">
@@ -280,7 +281,7 @@ export function RelativeCompare({ fr, onOpen }: { fr: boolean; onOpen: () => voi
                       )}
                     </td>
                     <td className="text-right px-3 font-mono tabular-nums text-slate-700">{q.div == null ? "-" : `${q.div.toFixed(2)}%`}</td>
-                    <td className="text-right px-4 font-mono tabular-nums text-slate-700">{q.ipo == null ? "-" : new Date(q.ipo).toLocaleDateString(fr ? "fr-BE" : "en-GB", { year: "numeric", month: "short" })}</td>
+                    <td className="text-right px-4 font-mono tabular-nums text-slate-700">{q.ipo == null ? "-" : new Date(q.ipo).toLocaleDateString(intlLocale(), { year: "numeric", month: "short" })}</td>
                   </motion.tr>
                 );
               })}
@@ -290,7 +291,7 @@ export function RelativeCompare({ fr, onOpen }: { fr: boolean; onOpen: () => voi
         </>
       )}
       <button onClick={onOpen} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#1B3F72] hover:gap-3 transition-all">
-        {fr ? "Comparer d'autres titres dans Marchés" : "Compare other assets in Markets"} <ArrowRight size={15} />
+        {tx("Compare other assets in Markets", "Comparer d'autres titres dans Marchés")} <ArrowRight size={15} />
       </button>
     </div>
   );

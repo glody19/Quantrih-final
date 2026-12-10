@@ -1,5 +1,6 @@
 import { auth } from "../firebase";
 
+import { tx, pickLang } from "../i18n";
 /** Browser side of the Stripe subscriptions (see src/backend/billing.ts). */
 
 export type BillingInterval = "month" | "year";
@@ -44,6 +45,6 @@ export function billingErrorMessage(code: string, lang: "fr" | "en"): string {
     billing_not_configured: "Online payment is not enabled yet. Write to contact@quantrih.com.",
     no_subscription: "No active subscription was found.",
   };
-  const m = lang === "fr" ? fr : en;
-  return m[code] || (lang === "fr" ? "Le paiement n'a pas pu démarrer. Réessayez dans un instant." : "Payment could not start. Please try again in a moment.");
+  const m = pickLang({ en, fr });
+  return m[code] || (tx("Payment could not start. Please try again in a moment.", "Le paiement n'a pas pu démarrer. Réessayez dans un instant."));
 }

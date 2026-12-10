@@ -6,6 +6,7 @@ import { AdvancedTradingViewChart } from '../ui/AdvancedTradingViewChart';
 import { PageHeader } from '../ui/PageHeader';
 import { useTranslation } from '../../contexts/LanguageContext';
 
+import { pickLang } from "../../i18n";
 const formatNumber = (num: number) => {
  if (!num) return '0';
  if (Math.abs(num) >= 1e9) return (num / 1e9).toFixed(2) + 'B';
@@ -128,7 +129,7 @@ const cryptoLabels: Record<string, Record<string, string>> = {
 
 export function CryptoMarket({ onBack, defaultSymbol = 'BTCUSDT' }: { onBack?: () => void, defaultSymbol?: string }) {
  const { language } = useTranslation();
- const t = cryptoLabels[language] || cryptoLabels.en;
+ const t = pickLang(cryptoLabels, language) || cryptoLabels.en;
 
  const [symbol, setSymbol] = useState(defaultSymbol);
  const [searchInput, setSearchInput] = useState('');

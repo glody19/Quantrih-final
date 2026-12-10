@@ -7,6 +7,7 @@ import { MarketHours } from "./MarketHours";
 import { HUB, MY_ID } from "./useLiveVisitors";
 import type { Visitor } from "../../../services/livePresence";
 
+import { tx, pickLang } from "../../../i18n";
 /**
  * "Atlas": a detailed flat map with every country drawn. Countries with a visitor turn blue and breathe,
  * each city pulses, a dotted line flows from it to Quantrih in Brussels, and callouts name the places.
@@ -148,7 +149,7 @@ export function AtlasMap({ visitors, fr, regionName }: { visitors: Visitor[]; fr
         onUpdate={(l: any) => { const w = Number(String(l.viewBox ?? "").split(" ")[2]); if (w > 0) setK(W / w); }}
         className="w-full h-auto"
         role="img"
-        aria-label={fr ? "Carte des visiteurs connectés" : "Map of connected visitors"}
+        aria-label={tx("Map of connected visitors", "Carte des visiteurs connectés")}
       >
         <defs>
           <filter id="atlasShadow" x="-20%" y="-20%" width="140%" height="140%">
@@ -204,7 +205,7 @@ export function AtlasMap({ visitors, fr, regionName }: { visitors: Visitor[]; fr
                   {(p.city ?? (p.country ? regionName(p.country) : "")).slice(0, 18)}
                 </text>
                 <text x={box.x + 9} y={box.y + 24} fontSize={9} fill="#64748B">
-                  {(p.country === "US" && p.region && US_STATES[p.region] ? US_STATES[p.region] : p.country ? regionName(p.country) : "").slice(0, 15)} · {p.count} {fr ? (p.count > 1 ? "connectés" : "connecté") : "online"}
+                  {(p.country === "US" && p.region && US_STATES[p.region] ? US_STATES[p.region] : p.country ? regionName(p.country) : "").slice(0, 15)} · {p.count} {pickLang({ en: "online", fr: p.count > 1 ? "connectés" : "connecté" })}
                 </text>
               </motion.g>
             );
@@ -238,7 +239,7 @@ export function AtlasMap({ visitors, fr, regionName }: { visitors: Visitor[]; fr
         <AnimatePresence>
           {zoom && (
             <motion.text key={zoom.id} x={vb[0] + 14 / k} y={vb[1] + 26 / k} fontSize={14 / k} fontWeight={700} fill="#0F172A" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, delay: 1.2 }}>
-              {REGION_NAMES[zoom.id][fr ? 0 : 1]}
+              {tx(REGION_NAMES[zoom.id][1], REGION_NAMES[zoom.id][0])}
             </motion.text>
           )}
         </AnimatePresence>

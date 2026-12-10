@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 
+import { pickLang } from "../../i18n";
 const MAX_ZOOM = 0.16; // the logo at the very centre is 16% larger
 
 // Logos checked by eye and saved with the site. full: the icon is already a coloured square and fills the tile.
@@ -46,7 +47,7 @@ function Badge({ p, fr }: { p: Item; fr: boolean }) {
         <img src={p.logo} alt={p.name} className={p.full ? "w-full h-full object-cover" : "w-[76%] h-[76%] object-contain"} loading="lazy" />
       </span>
       <span className="mt-4 text-[15px] font-semibold text-white">{p.name}</span>
-      <span className="mt-1 text-[13px] leading-snug text-white/65 line-clamp-2 min-h-[2.6em]">{fr ? p.fr : p.en}</span>
+      <span className="mt-1 text-[13px] leading-snug text-white/65 line-clamp-2 min-h-[2.6em]">{pickLang({ en: p.en, fr: p.fr })}</span>
     </div>
   );
 }

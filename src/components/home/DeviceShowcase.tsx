@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import { motion, useInView, useScroll, useSpring, useTransform } from "motion/react";
 import { QuantrihLogo } from "../ui/Logo";
 
+import { tx } from "../../i18n";
 const EASE = [0.16, 1, 0.3, 1] as const;
 const VIEW = { once: true, margin: "0px 0px -120px 0px" } as const; // only the bottom edge: devices that start off to the side still trigger
 const TABLET_IN = 0.9, PHONE_IN = 1.35, ZOOM_AT = 3.1; // seconds after the scene enters the view
@@ -31,14 +32,14 @@ function MiniNav({ pills = 4 }: { pills?: number }) {
 
 /** Phone screen, styled after a stock analysis on the Market page. */
 function MarketScreen({ fr, run }: { fr: boolean; run: boolean }) {
-  const metrics = [["P/E", 0.55], [fr ? "Marge nette" : "Net margin", 0.72], ["ROE", 0.8], [fr ? "Dette" : "Debt", 0.35], [fr ? "Dividende" : "Dividend", 0.25], ["Beta", 0.6]] as const;
+  const metrics = [["P/E", 0.55], [tx("Net margin", "Marge nette"), 0.72], ["ROE", 0.8], [tx("Debt", "Dette"), 0.35], [tx("Dividend", "Dividende"), 0.25], ["Beta", 0.6]] as const;
   return (
     <div className="absolute inset-0 bg-white flex flex-col text-slate-900 text-[7px] leading-tight">
       <div className="flex items-center justify-between px-[9%] pt-[3%] text-[6px] font-semibold text-slate-700"><span>9:41</span><span className="w-[9px] h-[5px] rounded-[1px] border border-slate-500" /></div>
       <div className="mt-[9%]"><MiniNav pills={2} /></div>
       <div className="px-[7%] pt-[5%] flex-1 flex flex-col gap-[3.5%]">
-        <div className="h-[7%] rounded-full border border-slate-200 flex items-center px-[6%] text-[6px] text-slate-400">{fr ? "Rechercher une action..." : "Search a stock..."}</div>
-        <div className="flex gap-[6%] text-[6px] font-semibold"><span className="text-[#1B3F72] border-b border-[#1B3F72] pb-[2px]">{fr ? "Analyse" : "Analysis"}</span><span className="text-slate-400">{fr ? "États financiers" : "Financials"}</span></div>
+        <div className="h-[7%] rounded-full border border-slate-200 flex items-center px-[6%] text-[6px] text-slate-400">{tx("Search a stock...", "Rechercher une action...")}</div>
+        <div className="flex gap-[6%] text-[6px] font-semibold"><span className="text-[#1B3F72] border-b border-[#1B3F72] pb-[2px]">{tx("Analysis", "Analyse")}</span><span className="text-slate-400">{tx("Financials", "États financiers")}</span></div>
         <div className="flex items-center gap-[5%]">
           <span className="w-5 h-5 rounded-full bg-slate-900 flex items-center justify-center text-white text-[7px] font-bold">A</span>
           <span><b className="block text-[8px]">Apple Inc.</b><span className="text-[5.5px] text-slate-400">AAPL · NasdaqGS</span></span>
@@ -63,7 +64,7 @@ function MarketScreen({ fr, run }: { fr: boolean; run: boolean }) {
           ))}
         </div>
         <div className="rounded-md border border-slate-200 p-[6px]">
-          <p className="text-[5.5px] text-slate-500 mb-[3px]">{fr ? "Consensus des analystes" : "Analyst consensus"}</p>
+          <p className="text-[5.5px] text-slate-500 mb-[3px]">{tx("Analyst consensus", "Consensus des analystes")}</p>
           <div className="flex h-[4px] rounded-full overflow-hidden">
             <motion.span className="bg-emerald-500" initial={{ width: 0 }} animate={run ? { width: "58%" } : undefined} transition={{ duration: 0.8, delay: 3.6 }} />
             <motion.span className="bg-slate-300" initial={{ width: 0 }} animate={run ? { width: "30%" } : undefined} transition={{ duration: 0.8, delay: 3.8 }} />

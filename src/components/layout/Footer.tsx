@@ -5,6 +5,7 @@ import { useTranslation } from '../../contexts/LanguageContext';
 import { QuantrihLogo } from '../ui/Logo';
 import { Disclaimer } from '../ui/Disclaimer';
 
+import { tx } from "../../i18n";
 interface FooterProps {
   onNavigate: (page: string) => void;
 }
@@ -22,40 +23,40 @@ export function Footer({ onNavigate }: FooterProps) {
 
   const columns: { title: string; links: { label: string; page?: string; href?: string }[] }[] = [
     {
-      title: fr ? 'Outils' : 'Tools',
+      title: tx("Tools", "Outils"),
       links: [
         { label: 'Asset Allocation', page: 'asset-allocation' },
         { label: 'Portfolio Backtesting', page: 'portfolio-backtest' },
         { label: 'Tactical Allocation', page: 'tactical-allocation' },
         { label: 'Monte Carlo', page: 'montecarlo' },
-        { label: fr ? 'Optimisation de portefeuille' : 'Portfolio optimization', page: 'portfolio-optimization' },
-        { label: fr ? 'Portefeuille virtuel' : 'Virtual portfolio', page: 'virtual-portfolio' },
+        { label: tx("Portfolio optimization", "Optimisation de portefeuille"), page: 'portfolio-optimization' },
+        { label: tx("Virtual portfolio", "Portefeuille virtuel"), page: 'virtual-portfolio' },
       ],
     },
     {
-      title: fr ? 'Marchés' : 'Markets',
+      title: tx("Markets", "Marchés"),
       links: [
-        { label: fr ? 'Marchés et analyse' : 'Markets and analysis', page: 'market' },
-        { label: fr ? 'Comparateur d\'ETF' : 'ETF screener', page: 'etf-overview' },
+        { label: tx("Markets and analysis", "Marchés et analyse"), page: 'market' },
+        { label: tx("ETF screener", "Comparateur d'ETF"), page: 'etf-overview' },
         { label: 'Dark pools', page: 'market-structure' },
-        { label: fr ? 'Blockchain et stablecoins' : 'Blockchain and stablecoins', page: 'crypto' },
+        { label: tx("Blockchain and stablecoins", "Blockchain et stablecoins"), page: 'crypto' },
         { label: 'Lazy portfolios', page: 'market#lazy-portfolios' },
-        { label: fr ? 'Plateformes d\'investissement' : 'Investment platforms', page: 'platforms' },
+        { label: tx("Investment platforms", "Plateformes d'investissement"), page: 'platforms' },
       ],
     },
     {
-      title: fr ? 'Apprendre' : 'Learn',
+      title: tx("Learn", "Apprendre"),
       links: [
-        { label: fr ? 'Bibliothèque' : 'Library', page: 'education' },
-        { label: fr ? 'À propos' : 'About us', page: 'about' },
-        { label: fr ? 'Tarifs' : 'Pricing', page: 'pricing' },
+        { label: tx("Library", "Bibliothèque"), page: 'education' },
+        { label: tx("About us", "À propos"), page: 'about' },
+        { label: tx("Pricing", "Tarifs"), page: 'pricing' },
       ],
     },
     {
-      title: fr ? 'Légal' : 'Legal',
+      title: tx("Legal", "Légal"),
       links: [
-        { label: fr ? 'Confidentialité' : 'Privacy policy', page: 'privacy' },
-        { label: fr ? 'Cookies' : 'Cookies policy', page: 'cookies' },
+        { label: tx("Privacy policy", "Confidentialité"), page: 'privacy' },
+        { label: tx("Cookies policy", "Cookies"), page: 'cookies' },
       ],
     },
   ];
@@ -70,9 +71,7 @@ export function Footer({ onNavigate }: FooterProps) {
         <div>
           <QuantrihLogo variant="bars" size="lg" className="text-[#A9C8EA] [&>span]:!text-white" />
           <p className="mt-5 text-[15px] leading-relaxed text-slate-400 max-w-sm">
-            {fr
-              ? 'Backtests de portefeuilles, allocations d\'actifs et données de marché pour les investisseurs européens et américains.'
-              : 'Portfolio backtests, asset allocation and market data for European and US investors.'}
+            {tx("Portfolio backtests, asset allocation and market data for European and US investors.", "Backtests de portefeuilles, allocations d'actifs et données de marché pour les investisseurs européens et américains.")}
           </p>
           <a href="mailto:contact@quantrih.com" className="mt-5 inline-flex items-center gap-2 text-sm text-slate-300 hover:text-white transition-colors">
             <Mail className="w-4 h-4 text-[#5B8CC8]" /> contact@quantrih.com
@@ -101,7 +100,7 @@ export function Footer({ onNavigate }: FooterProps) {
       </div>
 
       <div className="max-w-[1400px] mx-auto px-6 lg:px-10 pb-8 text-xs text-slate-500">
-        <p>© {new Date().getFullYear()} Quantrih. {fr ? 'Tous droits réservés.' : 'All rights reserved.'}</p>
+        <p>© {new Date().getFullYear()} Quantrih. {tx("All rights reserved.", "Tous droits réservés.")}</p>
       </div>
       {/* not on the home page */}
       {pathname !== '/' && <Disclaimer />}

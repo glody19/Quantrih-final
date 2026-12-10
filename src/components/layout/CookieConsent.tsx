@@ -2,8 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Cookie, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { tx } from "../../i18n";
+import { useTranslation } from "../../contexts/LanguageContext";
 
 export function CookieConsent() {
+  useTranslation(); // re-render when the language changes
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -43,13 +46,16 @@ export function CookieConsent() {
                   <Cookie size={20} className="text-blue-400" />
                 </div>
                 <h3 className="text-white text-base md:text-lg font-bold">
-                  We value your privacy
+                  {tx("We value your privacy", "Nous respectons votre vie privée")}
                 </h3>
               </div>
               <p className="text-slate-400 text-sm md:text-[15px] leading-relaxed md:pl-[3.25rem]">
-                We use cookies to enhance your browsing experience, analyze site traffic, and personalize content. By clicking "Accept All", you consent to our use of cookies.
+                {tx(
+                  'We use cookies to enhance your browsing experience, analyze site traffic, and personalize content. By clicking "Accept All", you consent to our use of cookies.',
+                  "Nous utilisons des cookies pour améliorer votre navigation, mesurer l'audience du site et personnaliser le contenu. En cliquant sur « Tout accepter », vous acceptez leur utilisation."
+                )}
                 <Link to="/cookies" className="inline-flex items-center gap-1 text-blue-400 hover:text-blue-300 ml-2 font-medium transition-colors">
-                  View Cookies Policy <ArrowRight size={14} />
+                  {tx("View Cookies Policy", "Voir la politique cookies")} <ArrowRight size={14} />
                 </Link>
               </p>
             </div>
@@ -59,13 +65,13 @@ export function CookieConsent() {
                 onClick={handleDecline}
                 className="flex-1 md:flex-none px-6 py-2.5 bg-transparent hover:bg-slate-800 text-slate-300 rounded-xl text-sm font-bold transition-colors border border-slate-700"
               >
-                Decline
+                {tx("Decline", "Refuser")}
               </button>
               <button 
                 onClick={handleAccept}
                 className="flex-1 md:flex-none px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-500/20 transition-all"
               >
-                Accept All
+                {tx("Accept All", "Tout accepter")}
               </button>
             </div>
           </div>

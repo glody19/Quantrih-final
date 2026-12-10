@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf";
 import type { SavedPortfolioSummary } from "./savedSummary";
 
+import { tx } from "../i18n";
 /** Firm details printed on client reports. */
 export interface Branding {
   companyName: string;
@@ -478,6 +479,6 @@ export function buildReportPdf(o: ReportOptions): jsPDF {
 }
 
 export function reportFileName(b: Branding, language: "fr" | "en") {
-  const base = [b.companyName, b.clientName, language === "fr" ? "rapport" : "report", new Date().toISOString().slice(0, 10)].filter(Boolean).join("_");
+  const base = [b.companyName, b.clientName, tx("report", "rapport"), new Date().toISOString().slice(0, 10)].filter(Boolean).join("_");
   return base.replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/-+/g, "-") + ".pdf";
 }

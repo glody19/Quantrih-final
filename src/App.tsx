@@ -41,6 +41,7 @@ import { QuantrihLogo } from "./components/ui/Logo";
 import { findSeoRoute, SITE_URL } from "./seo/routes";
 import { countVisit, startPresence } from "./services/livePresence";
 
+import { pickLang } from "./i18n";
 // Analysis tools get a plain white background and larger text (see .tool-page in index.css).
 const TOOL_PAGES = new Set([
   "asset-allocation", "portfolio", "portfolio-backtest", "tactical-allocation", "montecarlo", "portfolio-optimization",
@@ -117,7 +118,7 @@ function AppContent() {
   useEffect(() => {
     // English metadata for English visitors, French for every other language (main markets: Belgium, France).
     const route = findSeoRoute(location.pathname);
-    const meta = language === "fr" ? route.fr : route.en;
+    const meta = pickLang({ en: route.en, fr: route.fr });
     const canonical = SITE_URL + (route.path === "/" ? "/" : route.path);
 
     document.title = meta.title;

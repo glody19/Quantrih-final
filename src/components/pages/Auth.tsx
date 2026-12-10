@@ -14,6 +14,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { cn } from "../../lib/utils";
 import { ArrowLeft, Building2, CheckCircle2, Eye, EyeOff, Lock, Mail, MailCheck, User, Save, UserCheck, ShieldCheck } from "lucide-react";
 
+import { pickLang } from "../../i18n";
 type Mode = "login" | "signup" | "reset" | "verify";
 
 const LABELS = {
@@ -187,7 +188,7 @@ const inputCls = "w-full bg-white border border-border rounded-xl py-3 pr-4 text
 export function Auth({ onBack }: { onBack: () => void }) {
   const { language } = useTranslation();
   const { login: googleLogin, user } = useAuth();
-  const L = (LABELS as Record<string, typeof LABELS.en>)[language] || LABELS.en;
+  const L = pickLang((LABELS as Record<string, typeof LABELS.en>), language) || LABELS.en;
 
   // /auth?mode=signup (the Login button in the header) opens straight on account creation
   const [mode, setMode] = useState<Mode>(() => (new URLSearchParams(window.location.search).get("mode") === "login" ? "login" : "signup"));

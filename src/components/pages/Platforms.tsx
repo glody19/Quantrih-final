@@ -9,6 +9,7 @@ import { PLATFORMS } from "./platformsData";
 import { INVESTMENT_PLATFORMS, PLATFORM_SOURCES, type InvestmentPlatform, type Market, type PlatformType } from "../../data/investmentPlatforms";
 import { PARTNERS, type Partner } from "../../data/partners";
 
+import { tx, pickLang } from "../../i18n";
 type LegacyPlatform = (typeof PLATFORMS)[number];
 type Tab = Market | "INTL";
 type TypeFilter = "all" | PlatformType;
@@ -170,9 +171,9 @@ function PartnerCard({ p, l, lang }: { p: Partner; l: typeof L.fr; lang: "fr" | 
       <Logo domain={p.domain} name={p.name} color={p.color} size={52} />
       <div>
         <h3 className="text-[20px] font-bold text-text">{p.name}</h3>
-        <p className="text-[16px] text-text-2 mt-1 leading-relaxed">{p.tagline[lang]}</p>
+        <p className="text-[16px] text-text-2 mt-1 leading-relaxed">{pickLang(p.tagline, lang)}</p>
       </div>
-      {p.highlight && <p className="text-[16px] font-semibold text-[#8A6A1F] bg-gold/10 rounded-xl px-3 py-2">{p.highlight[lang]}</p>}
+      {p.highlight && <p className="text-[16px] font-semibold text-[#8A6A1F] bg-gold/10 rounded-xl px-3 py-2">{pickLang(p.highlight, lang)}</p>}
       <span className="mt-auto inline-flex items-center gap-1.5 text-[16px] font-bold text-text group-hover:gap-2.5 transition-all">
         {l.official} <ArrowRight size={14} />
       </span>
@@ -199,11 +200,11 @@ function PlatformCard({ p, l, lang, index }: { p: InvestmentPlatform; l: typeof 
           {p.group && <p className="text-[15px] text-text-4 truncate">{p.group}</p>}
         </div>
 
-        <p className="text-[14px] text-text-2 leading-relaxed"><span className="font-semibold text-text">{l.bestFor} : </span>{p.bestFor[lang]}</p>
+        <p className="text-[14px] text-text-2 leading-relaxed"><span className="font-semibold text-text">{l.bestFor} : </span>{pickLang(p.bestFor, lang)}</p>
 
         <div className="rounded-2xl bg-surface-3/60 p-3 flex flex-col gap-2 text-[14px]">
-          <div className="flex gap-2"><Receipt size={14} className="text-pv-blue shrink-0 mt-0.5" /><span className="text-text-2 leading-snug"><span className="font-semibold text-text">{l.fees} : </span>{p.fees[lang]}</span></div>
-          <div className="flex gap-2"><Landmark size={14} className="text-gold shrink-0 mt-0.5" /><span className="text-text-2 leading-snug"><span className="font-semibold text-text">{l.tax} : </span>{p.tax[lang]}</span></div>
+          <div className="flex gap-2"><Receipt size={14} className="text-pv-blue shrink-0 mt-0.5" /><span className="text-text-2 leading-snug"><span className="font-semibold text-text">{l.fees} : </span>{pickLang(p.fees, lang)}</span></div>
+          <div className="flex gap-2"><Landmark size={14} className="text-gold shrink-0 mt-0.5" /><span className="text-text-2 leading-snug"><span className="font-semibold text-text">{l.tax} : </span>{pickLang(p.tax, lang)}</span></div>
           <div className="flex gap-2"><ShieldCheck size={14} className="text-green shrink-0 mt-0.5" /><span className="text-text-2 leading-snug"><span className="font-semibold text-text">{l.regulator} : </span>{p.regulator}</span></div>
         </div>
 
@@ -214,10 +215,10 @@ function PlatformCard({ p, l, lang, index }: { p: InvestmentPlatform; l: typeof 
         </div>
 
         <ul className="flex flex-col gap-1.5 text-[14px] text-text-2">
-          {p.highlights[lang].map((x) => (
+          {pickLang(p.highlights, lang).map((x) => (
             <li key={x} className="flex gap-1.5"><Check size={13} className="text-green shrink-0 mt-0.5" /><span className="leading-snug">{x}</span></li>
           ))}
-          {p.watchouts[lang].map((x) => (
+          {pickLang(p.watchouts, lang).map((x) => (
             <li key={x} className="flex gap-1.5 text-text-3"><Minus size={13} className="text-red shrink-0 mt-0.5" /><span className="leading-snug">{x}</span></li>
           ))}
         </ul>
@@ -270,8 +271,8 @@ function LegacyCard({ p, l, index }: { p: LegacyPlatform; l: typeof L.fr; index:
 
 export function Platforms({ onNavigate }: { onNavigate?: (page: string) => void }) {
   const { t, language } = useTranslation();
-  const lang: "fr" | "en" = language === "fr" ? "fr" : language === "en" ? "en" : "en";
-  const l = language === "fr" ? L.fr : L.en;
+  const lang: "fr" | "en" = language === "fr" ? "fr" : "en";
+  const l = pickLang({ en: L.en, fr: L.fr });
   const [tab, setTab] = useState<Tab>("INTL");
   const [kind, setKind] = useState<"all" | "broker" | "crypto" | "neobank" | "bank">("all");
   const [type, setType] = useState<TypeFilter>("all");
@@ -304,11 +305,11 @@ export function Platforms({ onNavigate }: { onNavigate?: (page: string) => void 
   return (
     <MobileZoomWrapper scaleMobile={0.8}>
       <div className="w-full pb-24 -mt-4 lg:-mt-6 font-sans">
-        <PlainHead kicker={lang === "fr" ? "Où investir" : "Where to invest"} title={l.title} sub={l.subtitle} stats={[
-          { value: popular.length, label: lang === "fr" ? "plateformes" : "platforms" },
+        <PlainHead kicker={tx("Where to invest", "Où investir")} title={l.title} sub={l.subtitle} stats={[
+          { value: popular.length, label: tx("platforms", "plateformes") },
           { value: popular.filter((p) => p.type === "broker").length, label: l.broker },
           { value: popular.filter((p) => p.type === "crypto").length, label: l.crypto },
-          { value: INVESTMENT_PLATFORMS.length, label: lang === "fr" ? "fiches détaillées" : "detailed profiles" },
+          { value: INVESTMENT_PLATFORMS.length, label: tx("detailed profiles", "fiches détaillées") },
         ]} />
         <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-14 pt-12">
 
@@ -390,8 +391,8 @@ export function Platforms({ onNavigate }: { onNavigate?: (page: string) => void 
                   <tr key={p.id} className="hover:bg-surface-3/30 align-top">
                     <td className="px-4 py-3"><div className="flex items-center gap-2.5"><Logo id={p.id} domain={p.domain} name={p.name} color={p.color} size={32} /><span className="font-bold text-text text-[16px]">{p.name}</span></div></td>
                     <td className="px-4 py-3 text-text-2">{TYPE_LABEL(p.type, l)}</td>
-                    <td className="px-4 py-3 text-text-2 max-w-[280px] leading-snug">{p.fees[lang]}</td>
-                    <td className="px-4 py-3 text-text-2 max-w-[220px] leading-snug">{p.tax[lang]}</td>
+                    <td className="px-4 py-3 text-text-2 max-w-[280px] leading-snug">{pickLang(p.fees, lang)}</td>
+                    <td className="px-4 py-3 text-text-2 max-w-[220px] leading-snug">{pickLang(p.tax, lang)}</td>
                     <td className="px-4 py-3 text-text-3">{p.regulator}</td>
                     <td className="px-4 py-3"><a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-pv-blue font-semibold">{l.official} <ExternalLink size={11} /></a></td>
                   </tr>
@@ -403,7 +404,7 @@ export function Platforms({ onNavigate }: { onNavigate?: (page: string) => void 
 
         {/* How to choose */}
         <section className="mt-14">
-          <SectionHead kicker={lang === "fr" ? "Méthode" : "Method"} title={l.guideTitle} color={PALETTE.gold} />
+          <SectionHead kicker={tx("Method", "Méthode")} title={l.guideTitle} color={PALETTE.gold} />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {l.guide.map(([title, desc], i) => {
               const c = [PALETTE.gold, PALETTE.sky, PALETTE.teal, PALETTE.coral, PALETTE.blue, PALETTE.green][i % 6];
