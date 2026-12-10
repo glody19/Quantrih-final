@@ -1,14 +1,16 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { geoGraticule10, geoInterpolate, geoNaturalEarth1, geoPath } from "d3-geo";
 import { useWorld, visitorCountryIds } from "./world";
 import { placeBoxes } from "./canvasLoop";
+import { MarketHours } from "./MarketHours";
 import { HUB, MY_ID } from "./useLiveVisitors";
 import type { Visitor } from "../../../services/livePresence";
 
 /**
- * Model 1, "Atlas": a detailed flat map with every country drawn. Countries with a visitor turn blue
- * and breathe, each city pulses, a curved line carries a spark to Brussels, and callouts name the places.
+ * "Atlas": a detailed flat map with every country drawn. Countries with a visitor turn blue and breathe,
+ * each city pulses, a dotted line flows from it to Quantrih in Brussels, and callouts name the places.
+ * Every few seconds the map zooms on the busiest region (Europe, North America...) and back out.
  */
 
 const W = 960;
@@ -53,6 +55,35 @@ export function AtlasMap({ visitors, fr, regionName }: { visitors: Visitor[]; fr
   const lit = useMemo(() => visitorCountryIds(visitors.map((v) => v.country)), [visitors]);
   const hub = projection([HUB.lng, HUB.lat]) ?? [0, 0];
 
+  // zoom targets: the regions with the most visitors (Europe and North America when nobody is there yet)
+  const targets = useMemo(() => {
+    const score = REGIONS.map((r) => ({ r, n: visitors.filter((v) => v.lat != null && v.lng != null && v.lng >= r.box[0] && v.lng <= r.box[2] && v.lat >= r.box[1] && v.lat <= r.box[3]).length }));
+    const busy = score.filter((x) => x.n > 0).sort((a, b) => b.n - a.n).map((x) => x.r);
+    const list = (busy.length ? busy : REGIONS.slice(0, 2)).slice(0, 3);
+    return list.map((r) => {
+      const a = projection([r.box[0], r.box[3]]) ?? [0, 0];
+      const b = projection([r.box[2], r.box[1]]) ?? [W, H];
+      let w = b[0] - a[0];
+      let h = b[1] - a[1];
+      const cx = a[0] + w / 2;
+      const cy = a[1] + h / 2;
+      if (w / h > W / H) h = (w * H) / W; else w = (h * W) / H;
+      return { id: r.id, vb: [cx - w / 2, cy - h / 2, w, h] };
+    });
+  }, [visitors, projection]);
+
+  // world 7 s, region 5 s, world 7 s, next region 5 s...
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setTimeout(() => setStep((s) => s + 1), step % 2 === 0 ? 7000 : 5000);
+    return () => window.clearTimeout(id);
+  }, [step]);
+  const zoom = step % 2 === 1 ? targets[Math.floor(step / 2) % Math.max(1, targets.length)] : null;
+  const vb = zoom ? zoom.vb : [0, 0, W, H];
+  // zoom factor of the viewBox as it animates: dots and text are divided by it so they keep their size
+  const [k, setK] = useState(1);
+
   const shapes = useMemo(() => places.map((p, i) => {
     const xy = projection([p.lng, p.lat]) ?? [0, 0];
     // great circle to Brussels, bowed upward a little so lines do not overlap the coasts
@@ -77,87 +108,131 @@ export function AtlasMap({ visitors, fr, regionName }: { visitors: Visitor[]; fr
   }, [shapes]);
 
 
+  const vbStr = vb.map((n) => n.toFixed(1)).join(" ");
+
+  // countries drawn once: the zoom re-renders the component on every frame
+  const baseLayer = useMemo(() => base && (
+<motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>
+            <path d={base.graticule} fill="none" stroke="#EEF2F7" strokeWidth={0.6} vectorEffect="non-scaling-stroke" />
+            {base.countries.map((c) => (
+              <path key={c.id + c.d.length} d={c.d} fill={lit.has(c.id) ? "#DBEAFE" : "#EDF1F6"} stroke={lit.has(c.id) ? "#93C5FD" : "none"} strokeWidth={0.8} vectorEffect="non-scaling-stroke" />
+            ))}
+            <path d={base.borders} fill="none" stroke="#FFFFFF" strokeWidth={0.8} vectorEffect="non-scaling-stroke" />
+            {/* lit countries breathe */}
+            {base.countries.filter((c) => lit.has(c.id)).map((c, i) => (
+              <motion.path key={"g" + c.id} d={c.d} fill={BLUE} animate={{ opacity: [0.04, 0.22, 0.04] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: (i % 4) * 0.5 }} />
+            ))}
+          </motion.g>
+  ), [base, lit]);
+
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={fr ? "Carte des visiteurs connectés" : "Map of connected visitors"}>
+      <style>{`@keyframes qhFlow { to { stroke-dashoffset: -14 } }`}</style>
+      <motion.svg
+        viewBox={`0 0 ${W} ${H}`}
+        animate={{ viewBox: vbStr }}
+        transition={{ duration: 2.2, ease: [0.65, 0, 0.35, 1] }}
+        onUpdate={(l: any) => { const w = Number(String(l.viewBox ?? "").split(" ")[2]); if (w > 0) setK(W / w); }}
+        className="w-full h-auto"
+        role="img"
+        aria-label={fr ? "Carte des visiteurs connectés" : "Map of connected visitors"}
+      >
         <defs>
-          <linearGradient id="atlasArc" x1="0" x2="1">
-            <stop offset="0%" stopColor={BLUE} stopOpacity={0.15} />
-            <stop offset="100%" stopColor={BLUE} stopOpacity={0.8} />
-          </linearGradient>
           <filter id="atlasShadow" x="-20%" y="-20%" width="140%" height="140%">
             <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#0F172A" floodOpacity="0.12" />
           </filter>
         </defs>
 
-        {base && (
-          <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>
-            <path d={base.graticule} fill="none" stroke="#EEF2F7" strokeWidth={0.6} />
-            {base.countries.map((c) => (
-              <path key={c.id + c.d.length} d={c.d} fill={lit.has(c.id) ? "#DBEAFE" : "#EDF1F6"} stroke={lit.has(c.id) ? "#93C5FD" : "none"} strokeWidth={0.8} />
-            ))}
-            <path d={base.borders} fill="none" stroke="#FFFFFF" strokeWidth={0.7} />
-            {/* lit countries breathe */}
-            {base.countries.filter((c) => lit.has(c.id)).map((c, i) => (
-              <motion.path key={"g" + c.id} d={c.d} fill={BLUE} animate={{ opacity: [0.05, 0.28, 0.05] }} transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut", delay: (i % 4) * 0.4 }} />
-            ))}
-          </motion.g>
-        )}
+        {baseLayer}
 
         <AnimatePresence>
           {shapes.map((p, i) => (
-            <motion.g key={p.key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
+            <motion.g key={p.key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
+              {/* fine dotted line flowing toward Quantrih */}
               {p.arc && (
-                <>
-                  <motion.path d={p.arc} fill="none" stroke="url(#atlasArc)" strokeWidth={1.3} strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: 0.3 + i * 0.12 }} />
-                  <circle r={2.4} fill={BLUE}>
-                    <animateMotion dur={`${2.4 + (i % 3) * 0.4}s`} repeatCount="indefinite" path={p.arc} begin={`${(i % 5) * 0.35}s`} />
-                  </circle>
-                </>
+                <motion.path
+                  d={p.arc}
+                  fill="none"
+                  stroke={BLUE}
+                  strokeOpacity={0.7}
+                  strokeWidth={1.1}
+                  strokeLinecap="round"
+                  strokeDasharray="0.1 6.9"
+                  vectorEffect="non-scaling-stroke"
+                  style={{ animation: `qhFlow ${1.4 + (i % 3) * 0.3}s linear infinite` }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 1.2, delay: 0.3 + i * 0.12 }}
+                />
               )}
-              {[0, 1].map((k) => (
-                <motion.circle key={k} cx={p.x} cy={p.y} fill="none" stroke={BLUE} strokeWidth={1.2} initial={{ r: 4, opacity: 0.6 }} animate={{ r: 24, opacity: 0 }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeOut", delay: (i % 5) * 0.3 + k * 1.2 }} />
-              ))}
-              <circle cx={p.x} cy={p.y} r={p.count > 1 ? 5 : 4} fill={BLUE} stroke="#fff" strokeWidth={1.6} />
-
+              <g transform={`translate(${p.x} ${p.y}) scale(${1 / k})`}>
+                {[0, 1].map((n) => (
+                  <motion.circle key={n} cx={0} cy={0} fill="none" stroke={BLUE} strokeWidth={0.8} initial={{ r: 3, opacity: 0.5 }} animate={{ r: 16, opacity: 0 }} transition={{ duration: 2.8, repeat: Infinity, ease: "easeOut", delay: (i % 5) * 0.35 + n * 1.4 }} />
+                ))}
+                <circle cx={0} cy={0} r={p.count > 1 ? 3.6 : 3} fill={BLUE} stroke="#fff" strokeWidth={1.2} />
+              </g>
             </motion.g>
           ))}
         </AnimatePresence>
 
-        {labels.map(({ p, box }, i) => {
-          if (!box) return null;
-          const ax = Math.max(box.x, Math.min(box.x + box.w, p.x));
-          const ay = p.y < box.y ? box.y : p.y > box.y + box.h ? box.y + box.h : box.y + box.h / 2;
-          const ex = p.x < box.x ? box.x : p.x > box.x + box.w ? box.x + box.w : ax;
-          return (
-            <motion.g key={"l" + p.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.9 + i * 0.15 }}>
-              <line x1={p.x} y1={p.y} x2={ex} y2={ay} stroke="#94A3B8" strokeWidth={0.8} />
-              <g filter="url(#atlasShadow)">
-                <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={6} fill="#fff" stroke="#E2E8F0" strokeWidth={0.8} />
-              </g>
-              <text x={box.x + 9} y={box.y + 13} fontSize={10.5} fontWeight={700} fill="#0F172A">
-                {p.mine ? (fr ? "Vous · " : "You · ") : ""}{(p.city ?? (p.country ? regionName(p.country) : "")).slice(0, 17)}
-              </text>
-              <text x={box.x + 9} y={box.y + 24} fontSize={9} fill="#64748B">
-                {p.country ? regionName(p.country).slice(0, 15) : ""} · {p.count} {fr ? (p.count > 1 ? "connectés" : "connecté") : "online"}
-              </text>
-            </motion.g>
-          );
-        })}
+        <AnimatePresence>
+          {!zoom && labels.map(({ p, box }, i) => {
+            if (!box) return null;
+            const ax = Math.max(box.x, Math.min(box.x + box.w, p.x));
+            const ay = p.y < box.y ? box.y : p.y > box.y + box.h ? box.y + box.h : box.y + box.h / 2;
+            const ex = p.x < box.x ? box.x : p.x > box.x + box.w ? box.x + box.w : ax;
+            return (
+              <motion.g key={"l" + p.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.3 } }} transition={{ duration: 0.6, delay: 0.4 + i * 0.12 }}>
+                <line x1={p.x} y1={p.y} x2={ex} y2={ay} stroke="#94A3B8" strokeWidth={0.8} />
+                <g filter="url(#atlasShadow)">
+                  <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={6} fill="#fff" stroke="#E2E8F0" strokeWidth={0.8} />
+                </g>
+                <text x={box.x + 9} y={box.y + 13} fontSize={10.5} fontWeight={700} fill="#0F172A">
+                  {(p.city ?? (p.country ? regionName(p.country) : "")).slice(0, 18)}
+                </text>
+                <text x={box.x + 9} y={box.y + 24} fontSize={9} fill="#64748B">
+                  {p.country ? regionName(p.country).slice(0, 15) : ""} · {p.count} {fr ? (p.count > 1 ? "connectés" : "connecté") : "online"}
+                </text>
+              </motion.g>
+            );
+          })}
+        </AnimatePresence>
 
         {/* Quantrih, Brussels */}
-        <g>
-          <rect x={hub[0] - 4} y={hub[1] - 4} width={8} height={8} rx={1.5} fill="#0F172A" transform={`rotate(45 ${hub[0]} ${hub[1]})`} />
-          <text x={hub[0] + 9} y={hub[1] - 8} fontSize={10} fontWeight={700} fill="#0F172A" style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>Quantrih</text>
+        <g transform={`translate(${hub[0]} ${hub[1]}) scale(${1 / k})`}>
+          <rect x={-4} y={-4} width={8} height={8} rx={1.5} fill="#0F172A" transform="rotate(45)" />
+          <text x={9} y={-8} fontSize={10} fontWeight={700} fill="#0F172A" style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 3 }}>Quantrih</text>
         </g>
-      </svg>
 
-      {/* legend */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-text-2">
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: BLUE }} />{fr ? "Visiteur connecté" : "Connected visitor"}</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-sm bg-[#DBEAFE] border border-[#93C5FD]" />{fr ? `Pays représentés : ${lit.size}` : `Countries: ${lit.size}`}</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-[2px] w-5 rounded" style={{ background: BLUE }} />{fr ? "Liaison vers Quantrih, Bruxelles" : "Link to Quantrih, Brussels"}</span>
-      </div>
+        {/* region name while zoomed */}
+        <AnimatePresence>
+          {zoom && (
+            <motion.text key={zoom.id} x={vb[0] + 14 / k} y={vb[1] + 26 / k} fontSize={14 / k} fontWeight={700} fill="#0F172A" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, delay: 1.2 }}>
+              {REGION_NAMES[zoom.id][fr ? 0 : 1]}
+            </motion.text>
+          )}
+        </AnimatePresence>
+      </motion.svg>
+
+      <MarketHours fr={fr} />
     </div>
   );
 }
+
+/** [west, south, east, north] in degrees */
+const REGIONS: { id: string; box: [number, number, number, number] }[] = [
+  { id: "eu", box: [-11, 35, 30, 61] },
+  { id: "na", box: [-126, 23, -64, 52] },
+  { id: "af", box: [-20, -36, 52, 36] },
+  { id: "as", box: [60, 5, 146, 50] },
+  { id: "sa", box: [-82, -40, -34, 12] },
+  { id: "oc", box: [110, -46, 180, -8] },
+];
+const REGION_NAMES: Record<string, [string, string]> = {
+  eu: ["Europe", "Europe"],
+  na: ["Amérique du Nord", "North America"],
+  af: ["Afrique", "Africa"],
+  as: ["Asie", "Asia"],
+  sa: ["Amérique du Sud", "South America"],
+  oc: ["Océanie", "Oceania"],
+};

@@ -123,8 +123,7 @@ export function watchVisitors(onChange: (visitors: Visitor[] | null) => void): (
 
 /** Firestore document of the current month's analyses, e.g. stats/analyses-2026-12 */
 function monthDoc() {
-  const d = new Date();
-  return doc(db, "stats", `analyses-${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`);
+  return doc(db, "stats", `analyses-${monthKey()}`);
 }
 
 /** One analysis run (backtest, Monte Carlo, optimisation...): adds 1 to this month's total. */
@@ -142,6 +141,53 @@ export function watchMonthAnalyses(onChange: (n: number | null) => void): () => 
   return onSnapshot(
     monthDoc(),
     (snap) => { const n = snap.data()?.total; onChange(typeof n === "number" ? n : 0); },
+    () => onChange(null),
+  );
+}
+
+/** "2026-12": the month the counters belong to (UTC) */
+export function monthKey(d = new Date()): string {
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+/**
+ * Counts this visit once per page load, per country: stats/v-2026-12-BE { total, month, country }.
+ * Real monthly visits and countries are read back by watchMonthVisits.
+ */
+let visitCounted = false;
+export async function countVisit(): Promise<void> {
+  if (visitCounted) return;
+  visitCounted = true;
+  const g = await myGeo();
+  const month = monthKey();
+  const country = g.country && /^[A-Z]{2}$/.test(g.country) ? g.country : "XX";
+  const ref = doc(db, "stats", `v-${month}-${country}`);
+  try {
+    await updateDoc(ref, { total: increment(1) });
+  } catch {
+    try { await setDoc(ref, { total: 1, month, country }); } catch { /* rules refuse or offline */ }
+  }
+}
+
+export interface MonthVisits { total: number; byCountry: [string, number][] }
+
+/** Real visits this month, by country (most first), live. `null` while unknown or refused. */
+export function watchMonthVisits(onChange: (v: MonthVisits | null) => void): () => void {
+  const q = query(collection(db, "stats"), where("month", "==", monthKey()), limit(300));
+  return onSnapshot(
+    q,
+    (snap) => {
+      let total = 0;
+      const by: [string, number][] = [];
+      snap.forEach((d) => {
+        const x = d.data() as any;
+        const n = typeof x.total === "number" ? x.total : 0;
+        total += n;
+        if (x.country && x.country !== "XX") by.push([x.country, n]);
+      });
+      by.sort((a, b) => b[1] - a[1]);
+      onChange({ total, byCountry: by });
+    },
     () => onChange(null),
   );
 }
