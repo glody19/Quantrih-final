@@ -70,6 +70,7 @@ const T = {
       ] },
     ] as { title: string; rows: Row[] }[],
     soon: "Bientôt",
+    upcoming: "Bientôt disponible",
     proTitle: "Pensé pour présenter vos analyses à vos clients",
     proLead: "Avec Premium et Pro, chaque analyse enregistrée devient un rapport prêt à envoyer : votre logo en couverture, le nom de votre cabinet et du conseiller, le nom du client, une introduction rédigée par vous, puis les graphiques et tableaux de performance.",
     proPoints: [
@@ -145,6 +146,7 @@ const T = {
       ] },
     ] as { title: string; rows: Row[] }[],
     soon: "Soon",
+    upcoming: "Upcoming",
     proTitle: "Built to present your analyses to clients",
     proLead: "With Premium and Pro, every saved analysis becomes a report ready to send: your logo on the cover, your firm and advisor name, the client's name, an introduction written by you, then the performance charts and tables.",
     proPoints: [
@@ -226,7 +228,7 @@ export function Pricing({ onNavigate }: { onNavigate: (page: string) => void }) 
     const wanted = params.get("plan");
     if (!signedIn || loading || (wanted !== "premium" && wanted !== "pro")) return;
     setParams({}, { replace: true });
-    if (!paying) cta(wanted);
+    // Plans are not on sale yet: no automatic checkout.
   }, [signedIn, loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cell = (v: Cell, id: PlanId) =>
@@ -267,11 +269,6 @@ export function Pricing({ onNavigate }: { onNavigate: (page: string) => void }) 
             return (
               <motion.div key={id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.1 * i }}
                 className={cn("relative rounded-2xl bg-white", featured ? "ring-2 ring-slate-900 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.45)]" : "ring-1 ring-slate-200")}>
-                {featured && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 text-[11px] font-bold uppercase tracking-[0.12em] px-3 py-1 rounded-full bg-slate-900 text-white whitespace-nowrap">
-                    {p.tag}
-                  </span>
-                )}
                 <div className="h-full flex flex-col rounded-2xl overflow-hidden">
                   <div className="relative px-6 pt-7 pb-5 border-b border-slate-100">
                     <div className="relative flex items-center justify-between gap-2">
@@ -286,18 +283,11 @@ export function Pricing({ onNavigate }: { onNavigate: (page: string) => void }) 
                     <p className="relative mt-1.5 text-[12.5px] text-slate-500 min-h-[18px]">{yearly && price.yearly > 0 ? t.billedYearly.replace("{x}", fmt(Math.round((price.yearly / 12) * 100) / 100)) : ""}</p>
                   </div>
                   <div className="flex-1 flex flex-col px-6 pt-5 pb-6">
-                    {isCurrent && paying ? (
-                      <button type="button" onClick={() => cta(id)} disabled={!!busy}
-                        className="h-11 rounded-full text-[14.5px] font-semibold transition-colors bg-white text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50 inline-flex items-center justify-center gap-2">
-                        {busy === id && <Loader2 className="w-4 h-4 animate-spin" />}{t.manage}
-                      </button>
-                    ) : (
-                      <button type="button" onClick={() => cta(id)} disabled={isCurrent || !!busy}
-                        className={cn("h-11 rounded-full text-[14.5px] font-semibold transition-all inline-flex items-center justify-center gap-2 disabled:cursor-default", isCurrent ? "bg-slate-100 text-slate-500" : featured ? "bg-slate-900 text-white hover:bg-slate-800" : "bg-white text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50")}>
-                        {busy === id && <Loader2 className="w-4 h-4 animate-spin" />}
-                        {isCurrent ? t.current : paying && id !== "free" ? t.switchTo.replace("{p}", p.name) : p.cta}
-                      </button>
-                    )}
+                    {/* Not on sale yet: every plan shows a disabled "Upcoming" button */}
+                    <button type="button" disabled aria-disabled="true"
+                      className="h-11 rounded-full text-[14.5px] font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed bg-slate-100 text-slate-500">
+                      {t.upcoming}
+                    </button>
                     <ul className="mt-5 space-y-2.5 text-[14px] text-slate-800">
                       {t.highlights[id].map((h) => (
                         <li key={h} className="flex gap-2.5 items-start">
@@ -345,7 +335,7 @@ export function Pricing({ onNavigate }: { onNavigate: (page: string) => void }) 
 
       {/* Reports for advisors */}
       <div className="w-full mt-20 bg-slate-50 border-y border-slate-100">
-        <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-10 py-16 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-10 items-center">
+        <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-10 py-16">
           <div>
             <h2 className="text-[26px] md:text-[34px] font-semibold tracking-tight text-slate-900">{t.proTitle}</h2>
             <span className="block mt-3 h-[3px] w-16 rounded-full bg-slate-900" />
@@ -357,21 +347,6 @@ export function Pricing({ onNavigate }: { onNavigate: (page: string) => void }) 
                   <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">{b}</p>
                 </div>
               ))}
-            </div>
-          </div>
-          {/* Report mock-up */}
-          <div className="relative mx-auto w-full max-w-[420px]">
-            <div className="relative rounded-xl bg-white ring-1 ring-slate-200 shadow-xl overflow-hidden rotate-[-2deg]">
-              <div className="h-36 bg-slate-900 p-5 relative">
-                <div className="w-24 h-9 rounded-md bg-white flex items-center justify-center text-[11px] font-bold text-slate-900 tracking-wider">{lang === "fr" ? "VOTRE LOGO" : "YOUR LOGO"}</div>
-                <p className="mt-4 text-white font-semibold text-lg leading-tight">{lang === "fr" ? "Rapport d'analyse de portefeuille" : "Portfolio analysis report"}</p>
-              </div>
-              <div className="p-5 space-y-3">
-                <div><p className="text-[9px] uppercase tracking-wider text-slate-400">{lang === "fr" ? "Préparé pour" : "Prepared for"}</p><p className="text-sm font-semibold text-slate-800">{lang === "fr" ? "Famille Martin" : "Martin family"}</p></div>
-                <div><p className="text-[9px] uppercase tracking-wider text-slate-400">{lang === "fr" ? "Préparé par" : "Prepared by"}</p><p className="text-sm font-semibold text-slate-800">{lang === "fr" ? "Votre nom, conseiller" : "Your name, advisor"}</p></div>
-                <svg viewBox="0 0 300 80" className="w-full h-20"><polyline fill="none" stroke="#0F172A" strokeWidth="2" points="0,70 30,64 60,66 90,52 120,55 150,40 180,44 210,30 240,26 270,18 300,10" /><polyline fill="none" stroke="#64748B" strokeWidth="2" points="0,70 30,67 60,62 90,60 120,58 150,50 180,52 210,46 240,40 270,38 300,32" /><polyline fill="none" stroke="#CBD5E1" strokeWidth="2" points="0,70 30,68 60,69 90,63 120,66 150,60 180,58 210,57 240,52 270,50 300,48" /></svg>
-                <div className="grid grid-cols-3 gap-2">{["7,8 %", "6,1 %", "4,3 %"].map((v, i) => <div key={v} className="rounded-md bg-slate-50 border-l-2 p-2" style={{ borderColor: ["#0F172A", "#64748B", "#CBD5E1"][i] }}><p className="text-[13px] font-bold text-slate-900">{v}</p><p className="text-[8px] text-slate-400">TCAC</p></div>)}</div>
-              </div>
             </div>
           </div>
         </div>
