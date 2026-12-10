@@ -43,6 +43,7 @@ import { useAuthState } from "react-firebase-hooks/auth";
 import { useSearchParams } from "react-router-dom";
 import { StrategyExecutionPanel, type ExecutionSettings } from "../tactical/StrategyExecutionPanel";
 
+import { tx, pickLang, intlLocale } from "../../i18n";
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -760,7 +761,7 @@ const localLabels: Record<string, Record<string, string>> = {
 
 export function TacticalAllocation() {
   const { t, language } = useTranslation();
-  const currentLabels = localLabels[language] || localLabels["en"];
+  const currentLabels = pickLang(localLabels, language) || localLabels["en"];
   const [user] = useAuthState(auth);
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useLocalStorage("ta_activeTab", "seasonal");
@@ -1795,7 +1796,7 @@ export function TacticalAllocation() {
         enginePortfolios = enginePortfolios.concat(
           enginePortfolios.slice(0, strategyCount).map((p) => ({
             id: `${p.id}-bh`,
-            name: `${p.name} (${isFr ? "achat-conservation" : "buy and hold"})`,
+            name: `${p.name} (${tx("buy and hold", "achat-conservation")})`,
             allocations: p.allocations,
           })),
         );
@@ -1803,7 +1804,7 @@ export function TacticalAllocation() {
       if (execSettings.benchmark === "SPY") {
         enginePortfolios.push({ id: "bench-spy", name: "S&P 500 (SPY)", allocations: [{ symbol: "SPY", weight: 1 }] });
       } else if (execSettings.benchmark === "6040") {
-        enginePortfolios.push({ id: "bench-6040", name: isFr ? "60/40 actions et obligations" : "60/40 stocks and bonds", allocations: [{ symbol: "VFINX", weight: 0.6 }, { symbol: "VBMFX", weight: 0.4 }] });
+        enginePortfolios.push({ id: "bench-6040", name: tx("60/40 stocks and bonds", "60/40 actions et obligations"), allocations: [{ symbol: "VFINX", weight: 0.6 }, { symbol: "VBMFX", weight: 0.4 }] });
       }
 
       const engineOptions = {
@@ -2294,7 +2295,7 @@ export function TacticalAllocation() {
                       }
                     />
                     <select value={maSignal} onChange={(e) => setMaSignal(e.target.value as "same" | "SPY")} className="w-full bg-surface-2 border border-border rounded-[1.5rem] px-4 py-2.5 text-base font-bold outline-none focus:border-pv-blue transition-colors">
-                      <option value="same">{language === "fr" ? "Le même actif que l'investissement" : "Same as investment"}</option>
+                      <option value="same">{tx("Same as investment", "Le même actif que l'investissement")}</option>
                       <option value="SPY">S&amp;P 500 (SPY)</option>
                     </select>
                   </div>
@@ -2363,7 +2364,7 @@ export function TacticalAllocation() {
                     />
                     <select value={perfPeriods} onChange={(e) => setPerfPeriods(e.target.value as "single" | "multiple")} className="w-full bg-surface-2 border border-border rounded-[1.5rem] px-4 py-2.5 text-base font-bold outline-none focus:border-pv-blue transition-colors">
                       <option value="single">{currentLabels.singlePeriod || "Single Period"}</option>
-                      <option value="multiple">{language === "fr" ? "Moyenne 1, 3, 6 et 12 mois" : "Average of 1, 3, 6 and 12 months"}</option>
+                      <option value="multiple">{tx("Average of 1, 3, 6 and 12 months", "Moyenne 1, 3, 6 et 12 mois")}</option>
                     </select>
                   </div>
                   <div className="space-y-4">
@@ -2450,7 +2451,7 @@ export function TacticalAllocation() {
                     />
                     <select value={perfPeriods} onChange={(e) => setPerfPeriods(e.target.value as "single" | "multiple")} className="w-full bg-surface-2 border border-border rounded-[1.5rem] px-4 py-2.5 text-base font-bold outline-none focus:border-pv-blue transition-colors">
                       <option value="single">{currentLabels.singlePeriod || "Single Period"}</option>
-                      <option value="multiple">{language === "fr" ? "Moyenne 1, 3, 6 et 12 mois" : "Average of 1, 3, 6 and 12 months"}</option>
+                      <option value="multiple">{tx("Average of 1, 3, 6 and 12 months", "Moyenne 1, 3, 6 et 12 mois")}</option>
                     </select>
                   </div>
                   <div className="space-y-4">
@@ -2685,7 +2686,7 @@ export function TacticalAllocation() {
                                     key={sym}
                                     className="text-[10px] px-1.5 py-0.5 rounded bg-surface-3 text-text-3 font-medium"
                                   >
-                                    {sym} {Number(w).toLocaleString(language === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 1 })}%
+                                    {sym} {Number(w).toLocaleString(intlLocale(), { maximumFractionDigits: 1 })}%
                                   </span>
                                 ))}
                               {Object.keys(r.alloc).length > 3 && (

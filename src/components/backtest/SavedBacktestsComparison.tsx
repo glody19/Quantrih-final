@@ -3,6 +3,7 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Toolti
 import { ArrowDown, ArrowUp, RefreshCw, Trash2 } from "lucide-react";
 import { cn } from "../../lib/utils";
 
+import { pickLang, intlLocale } from "../../i18n";
 const isNum = (v: any): v is number => typeof v === "number" && Number.isFinite(v);
 const pct = (v: any) => (isNum(v) ? `${v.toFixed(2)}%` : "-");
 const num = (v: any) => (isNum(v) ? v.toFixed(2) : "-");
@@ -59,7 +60,7 @@ export function SavedBacktestsComparison({
   onDelete: (id: string) => void;
   onRefresh: () => void;
 }) {
-  const l = L[language === "fr" ? "fr" : "en"];
+  const l = pickLang(L);
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "savedAt", dir: -1 });
   const [selected, setSelected] = useState<string[]>([]);
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -184,7 +185,7 @@ export function SavedBacktestsComparison({
                         const b = bestOf(c.key, c.hib);
                         return <td key={c.key} className={cn("px-3 py-3 text-right tabular-nums whitespace-nowrap", b !== null && isNum(v) && v === b ? "font-semibold text-emerald-700" : "text-text-2")}>{c.fmt(v)}</td>;
                       })}
-                      <td className="px-3 py-3 text-right text-text-3 whitespace-nowrap">{r.savedAt ? new Date(Number(r.savedAt)).toLocaleDateString(language === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "-"}</td>
+                      <td className="px-3 py-3 text-right text-text-3 whitespace-nowrap">{r.savedAt ? new Date(Number(r.savedAt)).toLocaleDateString(intlLocale(), { day: "numeric", month: "short", year: "numeric" }) : "-"}</td>
                       <td className="px-3 py-3 text-right whitespace-nowrap">
                         <button onClick={() => onLoad(r.config)} className="text-pv-blue font-medium hover:underline mr-3">{l.load}</button>
                         {confirmId === r.configId ? (

@@ -21,6 +21,7 @@ import {
   portfolioReturn, portfolioVol, riskContributions, simulatePath,
 } from "../../engine/portfolio-optimizer";
 
+import { pickLang } from "../../i18n";
 interface AssetRow { symbol: string; min: number; max: number }
 
 const COLORS = ["#1B3F72", "#E0A100", "#E5484D", "#12A26E", "#7C5CD6", "#0EA5E9", "#F97316", "#64748B", "#DB2777", "#84CC16", "#14B8A6", "#A16207"];
@@ -254,7 +255,7 @@ interface Result {
 
 export function PortfolioOptimization({ baseCcy = "USD" }: { baseCcy?: string }) {
   const { language } = useTranslation();
-  const t = L[language === "fr" ? "fr" : "en"];
+  const t = pickLang(L);
   const thisYear = new Date().getFullYear();
 
   const [assets, setAssets] = useLocalStorage<AssetRow[]>("po_assets", PRESETS[0].assets.map((s) => ({ symbol: s, min: 0, max: 100 })));
@@ -483,7 +484,7 @@ export function PortfolioOptimization({ baseCcy = "USD" }: { baseCcy?: string })
                   onClick={() => setAssets(p.assets.map((s) => ({ symbol: s, min: 0, max: 100 })))}
                   className="text-xs font-semibold px-3 py-1.5 rounded-full border border-border hover:border-pv-blue hover:text-pv-blue transition-colors"
                 >
-                  {language === "fr" ? p.fr : p.en}
+                  {pickLang({ en: p.en, fr: p.fr })}
                 </button>
               ))}
             </div>

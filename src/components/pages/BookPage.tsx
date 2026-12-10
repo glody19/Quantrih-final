@@ -8,6 +8,7 @@ import { detailOf } from "../../data/bookDetails";
 import { BookCard, useCover } from "../education/BookCard";
 import { useBookInfo } from "../../lib/bookInfo";
 
+import { pickLang } from "../../i18n";
 const T = {
   fr: { back: "Bibliothèque", about: "De quoi parle le livre", ideas: "Idées clés", forWho: "Pour qui", find: "Trouver le livre", by: "Autres livres de", byMany: "Autres livres des auteurs", same: "Dans le même thème", notFound: "Ce livre n'est pas dans la bibliothèque.", french: "En français", published: "Première parution",
     sheet: "Fiche du livre", publisher: "Éditeur", pages: "Pages", edition: "Édition consultée", isbn: "ISBN", topic: "Thème", rating: "Note des lecteurs", reviews: "avis",
@@ -49,7 +50,7 @@ export function BookPage() {
   const { slug = "" } = useParams();
   const { language } = useTranslation();
   const lang: "fr" | "en" = language === "fr" ? "fr" : "en";
-  const L = T[lang];
+  const L = pickLang(T, lang);
   const book = findBookBySlug(slug);
 
   useEffect(() => {
@@ -69,11 +70,11 @@ export function BookPage() {
   }
 
   const cat = categoryOf(book);
-  const detail = lang === "fr" ? detailOf(book.title) : undefined;
-  const short = SUMMARY_TRANSLATIONS[book.title]?.[language] ?? (lang === "fr" ? book.summaryFr : book.summary);
-  const ideas = detail?.ideas ?? (lang === "fr" ? book.keyTakeawaysFr : book.keyTakeaways) ?? [];
-  const tag = lang === "fr" ? book.tagFr : book.tag;
-  const catName = CATEGORIES.find((c) => c.id === cat)![lang];
+  const detail = pickLang({ en: undefined, fr: detailOf(book.title) });
+  const short = SUMMARY_TRANSLATIONS[book.title]?.[language] ?? (pickLang({ en: book.summary, fr: book.summaryFr }));
+  const ideas = detail?.ideas ?? (pickLang({ en: book.keyTakeaways, fr: book.keyTakeawaysFr })) ?? [];
+  const tag = pickLang({ en: book.tag, fr: book.tagFr });
+  const catName = pickLang(CATEGORIES.find((c) => c.id === cat)!, lang);
 
   const byAuthor = otherBooksByAuthor(book);
   const related = byAuthor.length ? byAuthor : LIBRARY.filter((b) => b !== book && categoryOf(b) === cat).slice(0, 12);
@@ -143,8 +144,8 @@ export function BookPage() {
           <div className="relative mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-8 gap-y-12">
             {related.map((b, i) => (
               <BookCard key={b.title} book={b} index={i} find={L.find}
-                summary={SUMMARY_TRANSLATIONS[b.title]?.[language] ?? (lang === "fr" ? b.summaryFr : b.summary)}
-                tag={lang === "fr" ? b.tagFr : b.tag} showDrawn />
+                summary={SUMMARY_TRANSLATIONS[b.title]?.[language] ?? (pickLang({ en: b.summary, fr: b.summaryFr }))}
+                tag={pickLang({ en: b.tag, fr: b.tagFr })} showDrawn />
             ))}
           </div>
         </section>

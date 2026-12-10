@@ -6,6 +6,7 @@ import type { PlanLimits } from "../../lib/plans";
 import { CARD, SERIES, toolOf, periodOf, pct, num, isNum, downloadCsv, type SavedAnalysis } from "./shared";
 import { requestLoad } from "../../lib/pendingLoad";
 
+import { tx, pickLang, intlLocale } from "../../i18n";
 const L = {
   fr: {
     search: "Rechercher une analyse, un portefeuille, un ticker", all: "Tous les outils", sortRecent: "Plus récentes", sortCagr: "Meilleur rendement", sortName: "Nom",
@@ -38,7 +39,7 @@ export function SavedLibrary({
   onReport: (analysisId: string) => void;
   onUpgrade: () => void;
 }) {
-  const l = L[language];
+  const l = pickLang(L, language);
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [tool, setTool] = useState("all");
@@ -47,11 +48,11 @@ export function SavedLibrary({
   const [draft, setDraft] = useState({ name: "", note: "", tags: "" });
   const [confirm, setConfirm] = useState<string | null>(null);
 
-  const tools = useMemo(() => Array.from(new Set(items.map((i) => toolOf(i.pageId)[language]))), [items, language]);
+  const tools = useMemo(() => Array.from(new Set(items.map((i) => pickLang(toolOf(i.pageId), language)))), [items, language]);
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    let list = items.filter((it) => tool === "all" || toolOf(it.pageId)[language] === tool);
+    let list = items.filter((it) => tool === "all" || pickLang(toolOf(it.pageId), language) === tool);
     if (needle) {
       list = list.filter((it) => {
         const hay = [it.name, it.note, ...(it.tags || []), ...(it.resultsSummary || []).flatMap((p) => [p?.name, ...Object.keys(p?.alloc || {})])].join(" ").toLowerCase();
@@ -67,7 +68,7 @@ export function SavedLibrary({
     const m = new Map<string, SavedAnalysis[]>();
     shown.forEach((it) => {
       const d = new Date(it.updatedAt || it.createdAt || 0);
-      const k = sort === "recent" ? d.toLocaleDateString(language === "fr" ? "fr-BE" : "en-GB", { month: "long", year: "numeric" }) : "";
+      const k = sort === "recent" ? d.toLocaleDateString(intlLocale(), { month: "long", year: "numeric" }) : "";
       if (!m.has(k)) m.set(k, []);
       m.get(k)!.push(it);
     });
@@ -77,7 +78,7 @@ export function SavedLibrary({
   const exportCsv = () => {
     const rows: (string | number)[][] = [["Analyse", "Outil", "Période", "Portefeuille", "TCAC %", "Volatilité %", "Perte max %", "Sharpe", "Sortino", "Valeur finale", "Allocation"]];
     items.forEach((it) => (it.resultsSummary || []).forEach((p) => p && rows.push([
-      it.name, toolOf(it.pageId)[language], periodOf(it), p.name, p.cagr ?? "", p.stdev ?? "", p.maxDrawdown ?? "", p.sharpe ?? "", p.sortino ?? "", p.endBalance ?? "",
+      it.name, pickLang(toolOf(it.pageId), language), periodOf(it), p.name, p.cagr ?? "", p.stdev ?? "", p.maxDrawdown ?? "", p.sharpe ?? "", p.sortino ?? "", p.endBalance ?? "",
       Object.entries(p.alloc || {}).map(([k, v]) => `${k} ${v}%`).join(" | "),
     ])));
     downloadCsv(`quantrih-analyses-${new Date().toISOString().slice(0, 10)}.csv`, rows);
@@ -143,9 +144,9 @@ export function SavedLibrary({
                   <div className="flex flex-col md:flex-row md:items-start gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1D6FA8] bg-[#1D6FA8]/[0.08] px-2.5 py-1 rounded-full">{tl[language]}</span>
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1D6FA8] bg-[#1D6FA8]/[0.08] px-2.5 py-1 rounded-full">{pickLang(tl, language)}</span>
                         <span className="text-sm text-slate-500">{periodOf(it)}</span>
-                        <span className="text-sm text-slate-400">· {new Date(it.updatedAt || it.createdAt || 0).toLocaleDateString(language === "fr" ? "fr-BE" : "en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+                        <span className="text-sm text-slate-400">· {new Date(it.updatedAt || it.createdAt || 0).toLocaleDateString(intlLocale(), { day: "numeric", month: "short", year: "numeric" })}</span>
                       </div>
                       {isEdit ? (
                         <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} maxLength={100} className="mt-2 w-full h-10 px-3 rounded-lg border border-slate-300 text-lg font-semibold outline-none focus:border-[#1B3F72]" />
@@ -203,10 +204,10 @@ export function SavedLibrary({
                       <table className="w-full min-w-[560px] text-[14px]">
                         <thead>
                           <tr className="text-left text-[11px] uppercase tracking-[0.12em] text-slate-400">
-                            <th className="px-1 py-1.5 font-semibold">{language === "fr" ? "Portefeuille" : "Portfolio"}</th>
-                            <th className="px-1 py-1.5 font-semibold text-right">{language === "fr" ? "TCAC" : "CAGR"}</th>
-                            <th className="px-1 py-1.5 font-semibold text-right">{language === "fr" ? "Volatilité" : "Volatility"}</th>
-                            <th className="px-1 py-1.5 font-semibold text-right">{language === "fr" ? "Perte max." : "Max DD"}</th>
+                            <th className="px-1 py-1.5 font-semibold">{tx("Portfolio", "Portefeuille")}</th>
+                            <th className="px-1 py-1.5 font-semibold text-right">{tx("CAGR", "TCAC")}</th>
+                            <th className="px-1 py-1.5 font-semibold text-right">{tx("Volatility", "Volatilité")}</th>
+                            <th className="px-1 py-1.5 font-semibold text-right">{tx("Max DD", "Perte max.")}</th>
                             <th className="px-1 py-1.5 font-semibold text-right">Sharpe</th>
                           </tr>
                         </thead>

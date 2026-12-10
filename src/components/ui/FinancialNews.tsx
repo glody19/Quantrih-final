@@ -3,6 +3,7 @@ import { ExternalLink, Clock } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useTranslation } from '../../contexts/LanguageContext';
 
+import { pickLang } from "../../i18n";
 interface NewsItem {
  id: number;
  headline: string;
@@ -43,7 +44,7 @@ const newsLabels: Record<string, Record<string, string>> = {
 
 export const FinancialNews = ({ symbol }: { symbol?: string }) => {
  const { language } = useTranslation();
- const t = newsLabels[language] || newsLabels.en;
+ const t = pickLang(newsLabels, language) || newsLabels.en;
 
  const [news, setNews] = useState<NewsItem[]>([]);
  const [loading, setLoading] = useState(true);
@@ -96,7 +97,7 @@ export const FinancialNews = ({ symbol }: { symbol?: string }) => {
  const formatTime = (unixTs: number) => {
  const date = new Date(unixTs * 1000);
  const localeMap: Record<string, string> = { fr: 'fr-FR', de: 'de-DE', nl: 'nl-NL', es: 'es-ES', en: 'en-US' };
- return date.toLocaleDateString(localeMap[language] || 'en-US', { day: 'numeric', month: 'short' });
+ return date.toLocaleDateString(pickLang(localeMap, language) || 'en-US', { day: 'numeric', month: 'short' });
  };
 
  return (

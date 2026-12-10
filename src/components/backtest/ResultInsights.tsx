@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { cn } from "../../lib/utils";
 
+import { tx, txf, pickLang } from "../../i18n";
 /**
  * Two blocks shown above the results of the backtest tools:
  * - a plain-language summary computed from the figures (no AI, no network),
@@ -35,12 +36,12 @@ const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"
 
 const fmtPct = (v: number, lang: Lang, d = 1) => {
   const s = Math.abs(v).toFixed(d);
-  return lang === "fr" ? `${s.replace(".", ",")} %` : `${s}%`;
+  return txf("{0}%", "{1} %", s, s.replace(".", ","));
 };
 const fmtNum = (v: number, lang: Lang, d = 2) => (lang === "fr" ? v.toFixed(d).replace(".", ",") : v.toFixed(d));
 const monthLabel = (ym: string, lang: Lang) => {
   const [y, m] = ym.split("-").map(Number);
-  return `${(lang === "fr" ? MONTHS_FR : MONTHS_EN)[m - 1]} ${y}`;
+  return `${pickLang({ en: MONTHS_EN, fr: MONTHS_FR })[m - 1]} ${y}`;
 };
 
 /** Month (YYYY-MM) to end-of-month index level, built from the monthly returns (or from the balances as a fallback). */
@@ -119,16 +120,16 @@ function Summary({ items, lang }: { items: InsightPortfolio[]; lang: Lang }) {
   const y0 = valid[0].dates[0].substring(0, 4);
   const y1 = valid[0].dates[valid[0].dates.length - 1].substring(0, 4);
   const fr = lang === "fr";
-  const period = fr ? `De ${y0} à ${y1}` : `From ${y0} to ${y1}`;
+  const period = txf("From {0} to {1}", "De {0} à {1}", y0, y1);
 
   if (valid.length === 1) {
     const p = valid[0];
     return (
       <p>
-        {period}, <B>{p.name}</B> {fr ? "a rapporté" : "returned"} <B>{fmtPct(p.cagr, lang)} {fr ? "par an" : "a year"}</B>
-        {fr ? ", avec une pire baisse de " : ", with a worst fall of "}<B>{fmtPct(p.maxDrawdown, lang)}</B>
-        {Number.isFinite(p.stdev) ? (fr ? ` et une volatilité de ${fmtPct(p.stdev!, lang)}` : ` and a volatility of ${fmtPct(p.stdev!, lang)}`) : ""}.
-        {Number.isFinite(p.sharpe) ? (fr ? ` Son ratio de Sharpe est de ${fmtNum(p.sharpe!, lang)}.` : ` Its Sharpe ratio is ${fmtNum(p.sharpe!, lang)}.`) : ""}
+        {period}, <B>{p.name}</B> {tx("returned", "a rapporté")} <B>{fmtPct(p.cagr, lang)} {tx("a year", "par an")}</B>
+        {tx(", with a worst fall of ", ", avec une pire baisse de ")}<B>{fmtPct(p.maxDrawdown, lang)}</B>
+        {Number.isFinite(p.stdev) ? (txf(" and a volatility of {0}", " et une volatilité de {0}", fmtPct(p.stdev!, lang))) : ""}.
+        {Number.isFinite(p.sharpe) ? (txf(" Its Sharpe ratio is {0}.", " Son ratio de Sharpe est de {0}.", fmtNum(p.sharpe!, lang))) : ""}
       </p>
     );
   }
@@ -144,24 +145,24 @@ function Summary({ items, lang }: { items: InsightPortfolio[]; lang: Lang }) {
 
   return (
     <p>
-      {period}, <B>{best.name}</B> {fr ? "a le meilleur rendement" : "has the highest return"}, <B>{fmtPct(best.cagr, lang)} {fr ? "par an" : "a year"}</B>
+      {period}, <B>{best.name}</B> {tx("has the highest return", "a le meilleur rendement")}, <B>{fmtPct(best.cagr, lang)} {tx("a year", "par an")}</B>
       {best === safe ? (
-        <>{fr ? ", et aussi la pire baisse la plus faible (" : ", and also the smallest worst fall ("}<B>{fmtPct(best.maxDrawdown, lang)}</B>{fr ? ") : il fait mieux sur les deux plans." : "): it wins on both counts."}</>
+        <>{tx(", and also the smallest worst fall (", ", et aussi la pire baisse la plus faible (")}<B>{fmtPct(best.maxDrawdown, lang)}</B>{tx("): it wins on both counts.", ") : il fait mieux sur les deux plans.")}</>
       ) : (
         <>
-          {fr ? ", mais il a perdu jusqu'à " : ", but it fell as much as "}<B>{fmtPct(best.maxDrawdown, lang)}</B>.{" "}
-          <B>{safe.name}</B> {fr ? "a résisté le mieux, avec une pire baisse de " : "held up best, with a worst fall of "}<B>{fmtPct(safe.maxDrawdown, lang)}</B>
-          {fr ? ` pour ${fmtPct(safe.cagr, lang)} par an.` : ` for ${fmtPct(safe.cagr, lang)} a year.`}
+          {tx(", but it fell as much as ", ", mais il a perdu jusqu'à ")}<B>{fmtPct(best.maxDrawdown, lang)}</B>.{" "}
+          <B>{safe.name}</B> {tx("held up best, with a worst fall of ", "a résisté le mieux, avec une pire baisse de ")}<B>{fmtPct(safe.maxDrawdown, lang)}</B>
+          {txf(" for {0} a year.", " pour {0} par an.", fmtPct(safe.cagr, lang))}
         </>
       )}
       {balanced && balanced !== best && balanced !== safe && (
-        <> {fr ? "Le meilleur compromis rendement / risque est " : "The best balance of return and risk is "}<B>{balanced.name}</B>{fr ? ` (Sharpe ${fmtNum(balanced.sharpe!, lang)}).` : ` (Sharpe ${fmtNum(balanced.sharpe!, lang)}).`}</>
+        <> {tx("The best balance of return and risk is ", "Le meilleur compromis rendement / risque est ")}<B>{balanced.name}</B>{txf(" (Sharpe {0}).", " (Sharpe {0}).", fmtNum(balanced.sharpe!, lang))}</>
       )}
       {balanced && (balanced === best || balanced === safe) && best !== safe && (
-        <> {fr ? `Sur le rapport rendement / risque, c'est ${balanced.name} qui l'emporte (Sharpe ${fmtNum(balanced.sharpe!, lang)}).` : `On return per unit of risk, ${balanced.name} comes out ahead (Sharpe ${fmtNum(balanced.sharpe!, lang)}).`}</>
+        <> {txf("On return per unit of risk, {0} comes out ahead (Sharpe {1}).", "Sur le rapport rendement / risque, c'est {0} qui l'emporte (Sharpe {1}).", balanced.name, fmtNum(balanced.sharpe!, lang))}</>
       )}
       {gap >= 0.5 && (
-        <> {fr ? `L'écart de rendement entre le premier et le dernier est de ${fmtNum(gap, lang, 1)} point${gap >= 2 ? "s" : ""} par an.` : `The return gap between first and last is ${fmtNum(gap, lang, 1)} points a year.`}</>
+        <> {txf("The return gap between first and last is {0} points a year.", "L'écart de rendement entre le premier et le dernier est de {0} point{1} par an.", fmtNum(gap, lang, 1), gap >= 2 ? "s" : "")}</>
       )}
     </p>
   );
@@ -180,8 +181,8 @@ function CrisisTests({ items, lang }: { items: InsightPortfolio[]; lang: Lang })
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-        <h3 className="text-[15px] font-semibold text-slate-900">{fr ? "Tests de crise" : "Crisis tests"}</h3>
-        <span className="text-[12px] text-slate-500">{fr ? "Rendements mensuels, hors versements et retraits" : "Monthly returns, excluding contributions and withdrawals"}</span>
+        <h3 className="text-[15px] font-semibold text-slate-900">{tx("Crisis tests", "Tests de crise")}</h3>
+        <span className="text-[12px] text-slate-500">{tx("Monthly returns, excluding contributions and withdrawals", "Rendements mensuels, hors versements et retraits")}</span>
       </div>
       <div className="flex flex-wrap gap-1.5 mb-3" role="tablist">
         {available.map((c) => (
@@ -196,19 +197,19 @@ function CrisisTests({ items, lang }: { items: InsightPortfolio[]; lang: Lang })
               c.id === crisis.id ? "ring-slate-800 text-slate-900 font-semibold bg-white" : "ring-slate-200 text-slate-500 hover:text-slate-900 hover:ring-slate-300 bg-white",
             )}
           >
-            {fr ? c.fr : c.en}
+            {pickLang({ en: c.en, fr: c.fr })}
           </button>
         ))}
       </div>
-      <p className="text-[12px] text-slate-500 mb-2">{fr ? `Période : ${crisis.frNote}.` : `Period: ${crisis.enNote}.`}</p>
+      <p className="text-[12px] text-slate-500 mb-2">{txf("Period: {0}.", "Période : {1}.", crisis.enNote, crisis.frNote)}</p>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-[13.5px]">
           <thead>
             <tr>
-              <th>{fr ? "Portefeuille" : "Portfolio"}</th>
-              <th className="text-right">{fr ? "Perte max." : "Max. loss"}</th>
-              <th className="text-right">{fr ? "Mois jusqu'au plus bas" : "Months to the low"}</th>
-              <th className="text-right">{fr ? "Retour au niveau d'avant" : "Back to pre-crisis level"}</th>
+              <th>{tx("Portfolio", "Portefeuille")}</th>
+              <th className="text-right">{tx("Max. loss", "Perte max.")}</th>
+              <th className="text-right">{tx("Months to the low", "Mois jusqu'au plus bas")}</th>
+              <th className="text-right">{tx("Back to pre-crisis level", "Retour au niveau d'avant")}</th>
             </tr>
           </thead>
           <tbody>
@@ -224,18 +225,18 @@ function CrisisTests({ items, lang }: { items: InsightPortfolio[]; lang: Lang })
                   </td>
                   {r ? (
                     <>
-                      <td className={cn("text-right tabular-nums", r.loss < -0.05 ? "text-red" : "text-slate-700")}>{r.loss < -0.05 ? `-${fmtPct(r.loss, lang)}` : fr ? "Aucune perte" : "No loss"}</td>
+                      <td className={cn("text-right tabular-nums", r.loss < -0.05 ? "text-red" : "text-slate-700")}>{r.loss < -0.05 ? `-${fmtPct(r.loss, lang)}` : tx("No loss", "Aucune perte")}</td>
                       <td className="text-right tabular-nums">{r.loss < -0.05 ? r.months : "-"}</td>
                       <td className="text-right tabular-nums">
                         {r.loss >= -0.05
                           ? "-"
                           : r.recovered
-                          ? `${monthLabel(r.recovered, lang)} (${monthsBetween(crisis.start, r.recovered)} ${fr ? "mois" : "months"})`
-                          : fr ? "Pas encore" : "Not yet"}
+                          ? `${monthLabel(r.recovered, lang)} (${monthsBetween(crisis.start, r.recovered)} ${tx("months", "mois")})`
+                          : tx("Not yet", "Pas encore")}
                       </td>
                     </>
                   ) : (
-                    <td colSpan={3} className="text-right text-slate-400">{fr ? "Données trop courtes" : "Data too short"}</td>
+                    <td colSpan={3} className="text-right text-slate-400">{tx("Data too short", "Données trop courtes")}</td>
                   )}
                 </tr>
               );
@@ -255,7 +256,7 @@ export function ResultInsights({ portfolios, language, excludeFromRanking }: { p
   return (
     <section className="mb-10 text-left">
       <div className="mb-8 max-w-[900px]">
-        <h3 className="text-[15px] font-semibold text-slate-900 mb-2">{lang === "fr" ? "En résumé" : "In short"}</h3>
+        <h3 className="text-[15px] font-semibold text-slate-900 mb-2">{tx("In short", "En résumé")}</h3>
         <div className="text-[15.5px] leading-relaxed text-slate-700">
           <Summary items={ranked} lang={lang} />
         </div>

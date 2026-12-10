@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 
+import { pickLang, intlLocale } from "../../i18n";
 /* ------------------------------------------------------------------ */
 /* Helpers - every value comes from real API data; missing data = "-" */
 /* ------------------------------------------------------------------ */
@@ -149,7 +150,7 @@ export interface StockAnalysisProps {
 }
 
 export function StockAnalysis({ quote, profile, ratios, income, balance, cashFlow, recommendation, peers, news, language = "en", onSelectSymbol }: StockAnalysisProps) {
-  const t = L[language] || L.en;
+  const t = pickLang(L, language) || L.en;
   const r = ratios || {};
   const ccy = quote?.currency || r.currency || profile?.currency || "USD";
   const price = isNum(quote?.price) ? quote.price : null;
@@ -380,7 +381,7 @@ export function StockAnalysis({ quote, profile, ratios, income, balance, cashFlo
                       <div className="text-sm font-semibold text-text group-hover:text-pv-blue transition-colors">{n.headline}</div>
                       <div className="text-xs text-text-3 mt-1">
                         {n.source}
-                        {isNum(n.datetime) && ` · ${new Date(n.datetime * 1000).toLocaleDateString(language === "fr" ? "fr-FR" : "en-US", { day: "numeric", month: "short", year: "numeric" })}`}
+                        {isNum(n.datetime) && ` · ${new Date(n.datetime * 1000).toLocaleDateString(intlLocale(), { day: "numeric", month: "short", year: "numeric" })}`}
                       </div>
                     </a>
                   </li>

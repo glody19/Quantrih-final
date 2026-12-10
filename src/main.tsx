@@ -3,7 +3,8 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { AuthProvider } from './contexts/AuthContext.tsx';
-import { LanguageProvider } from './contexts/LanguageContext.tsx';
+import { LanguageProvider, initialLanguage } from './contexts/LanguageContext.tsx';
+import { loadLanguage, setCurrentLanguage } from './i18n';
 import { defaults } from 'chart.js';
 import { applySharedConfigFromUrl } from './lib/shareLink';
 
@@ -14,7 +15,11 @@ applySharedConfigFromUrl();
 // Disable animations globally for all charts for maximum fluidity
 defaults.animation = false;
 
-createRoot(document.getElementById('root')!).render(
+// Load the visitor's dictionary (Japanese, Hindi) before the first render.
+const firstLanguage = initialLanguage();
+setCurrentLanguage(firstLanguage);
+
+loadLanguage(firstLanguage).catch(() => {}).finally(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
       <LanguageProvider>
@@ -22,4 +27,4 @@ createRoot(document.getElementById('root')!).render(
       </LanguageProvider>
     </AuthProvider>
   </StrictMode>,
-);
+));

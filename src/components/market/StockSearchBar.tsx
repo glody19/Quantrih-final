@@ -3,6 +3,7 @@ import { Search, X, Clock, TrendingUp, Loader2, CornerDownLeft } from "lucide-re
 import { cn } from "../../lib/utils";
 import { AssetLogo } from "../ui/AssetLogo";
 
+import { pickLang } from "../../i18n";
 interface Suggestion {
   symbol: string;
   label: string;
@@ -58,7 +59,7 @@ function writeRecent(list: string[]) {
 }
 
 export function StockSearchBar({ value, onChange, onSelect, activeSymbol, language = "en" }: StockSearchBarProps) {
-  const t = LABELS[language] || LABELS.en;
+  const t = pickLang(LABELS, language) || LABELS.en;
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<Suggestion[]>([]);

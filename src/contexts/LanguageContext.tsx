@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { Language, isLanguage, setCurrentLanguage, loadLanguage, hasLoader, dictKey, lookup } from "../i18n";
 
-type Language = "en" | "fr" | "de" | "nl" | "es";
+export type { Language };
 
 interface LanguageContextType {
   language: Language;
@@ -8,7 +9,7 @@ interface LanguageContextType {
   t: (key: string) => string;
 }
 
-const translations: Record<Language, Record<string, string>> = {
+const translations: Partial<Record<Language, Record<string, string>>> = {
   en: {
     "home.explore_pages": "Explore our other pages and interesting data",
     "home.tools.subtitle": "Five tools to build, test, optimize and stress an allocation.",
@@ -1751,33 +1752,43 @@ const translations: Record<Language, Record<string, string>> = {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+export function initialLanguage(): Language {
+  try {
+    const saved = localStorage.getItem("preferred_language");
+    if (isLanguage(saved)) return saved;
+    // First visit: follow the browser for the languages that have no English fallback culture.
+    const nav = (navigator.languages?.[0] || navigator.language || "").toLowerCase();
+    if (nav.startsWith("ja")) return "ja";
+    if (nav.startsWith("hi")) return "hi";
+  } catch (e) {}
+  return "en";
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(() => {
-    try {
-      const saved = localStorage.getItem("preferred_language");
-      if (saved === "en" || saved === "fr" || saved === "de" || saved === "nl" || saved === "es") {
-        return saved as Language;
-      }
-    } catch(e) {}
-    return "en";
-  });
+  const [language, setLanguageState] = useState<Language>(initialLanguage);
+
+  // The module-level language must be set before children render, so tx() sees it.
+  setCurrentLanguage(language);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
+    // Load the dictionary first so the page never shows a half-translated state.
+    loadLanguage(lang).catch(() => {}).finally(() => setLanguageState(lang));
     try {
       localStorage.setItem("preferred_language", lang);
     } catch(e) {}
   };
 
   const t = (key: string) => {
-    if (translations[language] && translations[language][key]) {
-      return translations[language][key];
-    }
-    if (translations["en"] && translations["en"][key]) {
-      return translations["en"][key];
-    }
+    const own = translations[language]?.[key] ?? dictKey(key);
+    if (own) return own;
+    const en = translations.en?.[key];
+    if (en) return lookup(en);
     if (key.startsWith("header.")) {
-      const fallback = key.substring(7).replace(/[-_]/g, " "); // remove "header." and replace hyphens/underscores with space
+      const fallback = key.substring(7).replace(/[-_]/g, " ");
       return fallback.charAt(0).toUpperCase() + fallback.slice(1);
     }
     return key;
@@ -1785,7 +1796,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>
-      {children}
+      {/* Remount when entering or leaving a dictionary language so memoised texts are rebuilt. */}
+      <React.Fragment key={hasLoader(language) ? language : "base"}>{children}</React.Fragment>
     </LanguageContext.Provider>
   );
 }

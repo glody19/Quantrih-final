@@ -4,7 +4,9 @@ import { ChevronDown, Check } from "lucide-react";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { cn } from "../../lib/utils";
 
-export type LanguageCode = "en" | "fr" | "nl" | "de" | "es";
+import type { Language } from "../../i18n";
+
+export type LanguageCode = Language;
 
 interface LanguageItem {
   code: LanguageCode;
@@ -57,12 +59,30 @@ const FlagES: React.FC<{ className?: string }> = ({ className = "w-5 h-3.5" }) =
   </svg>
 );
 
+const FlagJP: React.FC<{ className?: string }> = ({ className = "w-5 h-3.5" }) => (
+  <svg className={cn("rounded-xs shadow-xs shrink-0", className)} viewBox="0 0 60 40">
+    <rect width="60" height="40" fill="#FFFFFF" />
+    <circle cx="30" cy="20" r="12" fill="#BC002D" />
+  </svg>
+);
+
+const FlagIN: React.FC<{ className?: string }> = ({ className = "w-5 h-3.5" }) => (
+  <svg className={cn("rounded-xs shadow-xs shrink-0", className)} viewBox="0 0 60 40">
+    <rect width="60" height="40" fill="#FFFFFF" />
+    <rect width="60" height="13.33" fill="#FF9933" />
+    <rect y="26.67" width="60" height="13.33" fill="#138808" />
+    <circle cx="30" cy="20" r="5" fill="none" stroke="#000080" strokeWidth="1.2" />
+  </svg>
+);
+
 const languages: LanguageItem[] = [
   { code: "en", label: "English", nativeLabel: "English", region: "United Kingdom", FlagComponent: FlagUK },
   { code: "fr", label: "French", nativeLabel: "Français", region: "France", FlagComponent: FlagFR },
   { code: "de", label: "German", nativeLabel: "Deutsch", region: "Deutschland", FlagComponent: FlagDE },
   { code: "nl", label: "Dutch", nativeLabel: "Nederlands", region: "Nederland", FlagComponent: FlagNL },
   { code: "es", label: "Spanish", nativeLabel: "Español", region: "España", FlagComponent: FlagES },
+  { code: "ja", label: "Japanese", nativeLabel: "日本語", region: "日本", FlagComponent: FlagJP },
+  { code: "hi", label: "Hindi", nativeLabel: "हिन्दी", region: "भारत", FlagComponent: FlagIN },
 ];
 
 export function LanguageSwitcher() {

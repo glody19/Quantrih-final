@@ -5,6 +5,7 @@ import { cn } from "../../lib/utils";
 import { assetClasses, etfUniverse, majorIndices, megatrends } from "../pages/assetClassesData";
 import { topETFs } from "../pages/etfData";
 
+import { pickLang, intlLocale } from "../../i18n";
 /**
  * Market overview: indices, asset classes, themes and the 20 best ETFs, every figure computed
  * live from real adjusted closes by /api/stock/returns (refreshed hourly). If the price service is
@@ -80,7 +81,7 @@ const latest = (data: Record<string, Ret | null>) =>
 function dateLabel(iso: string | null, lang: "en" | "fr") {
   if (!iso) return "";
   const d = new Date(iso + "T12:00:00Z");
-  return d.toLocaleDateString(lang === "fr" ? "fr-FR" : "en-US", { day: "numeric", month: "long", year: "numeric" });
+  return d.toLocaleDateString(intlLocale(), { day: "numeric", month: "long", year: "numeric" });
 }
 
 /* ── Section heading, same writing as the Dark Pools page ── */
@@ -106,7 +107,7 @@ function Heading({ id, title, lead, meta, compact }: { id: string; title: string
 }
 
 function Freshness({ state, asOf, lang }: { state: "loading" | "live" | "stale"; asOf: string | null; lang: "en" | "fr" }) {
-  const t = L[lang];
+  const t = pickLang(L, lang);
   if (state === "loading") return <span className="inline-block h-4 w-40 rounded bg-slate-100 animate-pulse" />;
   if (state === "stale") return <span className="text-amber-700">{t.stale}</span>;
   return (
@@ -139,7 +140,7 @@ function PerfTable({ rows, cols, defaultSort, lang, onSelect, bar }: {
   const maxBar = useMemo(() => (bar ? Math.max(1, ...sorted.map((r) => Math.abs(r.values[bar] ?? 0))) : 1), [sorted, bar]);
   const click = (k: ReturnKey | "name") => setSort((s) => (s.k === k ? { k, dir: (s.dir * -1) as 1 | -1 } : { k, dir: k === "name" ? 1 : -1 }));
   const Arrow = sort.dir === -1 ? ArrowDown : ArrowUp;
-  const t = L[lang];
+  const t = pickLang(L, lang);
 
   return (
     <div className="mt-3 rounded-xl bg-white ring-1 ring-slate-200/80 overflow-hidden">
@@ -207,11 +208,11 @@ function IndexTiles({ data, lang }: { data: Record<string, Ret | null>; lang: "e
             className="rounded-xl bg-white ring-1 ring-slate-200/80 px-3 py-2.5">
             <p className="text-[13px] font-semibold text-slate-900 truncate">{idx.asset}</p>
             <p className="mt-1 text-[18px] font-semibold tabular-nums text-slate-900">
-              {isNum(r?.last) ? r!.last!.toLocaleString(lang === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 2 }) : <span className="inline-block h-5 w-20 rounded bg-slate-100" />}
+              {isNum(r?.last) ? r!.last!.toLocaleString(intlLocale(), { maximumFractionDigits: 2 }) : <span className="inline-block h-5 w-20 rounded bg-slate-100" />}
             </p>
             <div className="mt-1.5 flex gap-3 text-[12px] tabular-nums">
-              <span className="text-slate-900">{COLS.ytd[lang]} <b className={cn("font-semibold", tone(r?.ytd))}>{fmt(r?.ytd)}</b></span>
-              <span className="text-slate-900">{COLS.y1[lang]} <b className={cn("font-semibold", tone(r?.y1))}>{fmt(r?.y1)}</b></span>
+              <span className="text-slate-900">{pickLang(COLS.ytd, lang)} <b className={cn("font-semibold", tone(r?.ytd))}>{fmt(r?.ytd)}</b></span>
+              <span className="text-slate-900">{pickLang(COLS.y1, lang)} <b className={cn("font-semibold", tone(r?.y1))}>{fmt(r?.y1)}</b></span>
             </div>
           </motion.div>
         );
@@ -224,7 +225,7 @@ function IndexTiles({ data, lang }: { data: Record<string, Ret | null>; lang: "e
 function News({ items, loading, lang }: { items: any[]; loading: boolean; lang: "en" | "fr" }) {
   const list = items.filter((n) => n && (n.headline || n.summary)).slice(0, 7);
   if (loading) return <div className="mt-5 h-48 rounded-2xl bg-slate-50 animate-pulse" />;
-  if (!list.length) return <p className="mt-5 text-[14px] text-slate-400">{L[lang].noNews}</p>;
+  if (!list.length) return <p className="mt-5 text-[14px] text-slate-400">{pickLang(L, lang).noNews}</p>;
   const [lead, ...rest] = list;
   return (
     <div className="mt-5 grid lg:grid-cols-5 gap-5 items-start">
@@ -261,7 +262,7 @@ export function MarketOverview({ language, news, newsLoading, onSelect }: {
   language: string; news: any[]; newsLoading: boolean; onSelect: (symbol: string) => void;
 }) {
   const lang: "en" | "fr" = language === "fr" ? "fr" : "en";
-  const t = L[lang];
+  const t = pickLang(L, lang);
 
   const idx = useReturns(majorIndices.map((x) => x.ticker));
   const cls = useReturns(assetClasses.map((x) => x.ticker));

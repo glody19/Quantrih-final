@@ -5,6 +5,7 @@ import {
 import { Download } from "lucide-react";
 import { cn } from "../../lib/utils";
 
+import { tx, pickLang } from "../../i18n";
 type StatementId = "income" | "balance" | "cash";
 type Row = Record<string, any>;
 
@@ -138,7 +139,7 @@ export interface FinancialStatementsProps {
 
 export function FinancialStatements({ symbol, income, balance, cashFlow, period, onPeriodChange, currency, language = "en" }: FinancialStatementsProps) {
   const lang: "en" | "fr" = language === "fr" ? "fr" : "en";
-  const t = T[lang];
+  const t = pickLang(T, lang);
   const [tab, setTab] = useState<StatementId>("income");
   const ctx: Ctx = { income, balance, cashFlow };
   const source = tab === "income" ? income : tab === "balance" ? balance : cashFlow;
@@ -167,27 +168,27 @@ export function FinancialStatements({ symbol, income, balance, cashFlow, period,
     if (tab === "income") {
       return {
         data: chronological.map((r) => ({ p: r.calendarYear, a: r.revenue, b: r.operatingIncome, c: r.netIncome, m1: pct(r.grossProfit, r.revenue), m2: pct(r.operatingIncome, r.revenue), m3: pct(r.netIncome, r.revenue) })),
-        bars: [["a", lang === "fr" ? "Chiffre d'affaires" : "Revenue", "#C7C2F7"], ["b", lang === "fr" ? "Résultat opérationnel" : "Operating income", "#3D6FB0"], ["c", lang === "fr" ? "Résultat net" : "Net income", "#1B3F72"]],
-        lines: [["m1", lang === "fr" ? "Marge brute" : "Gross margin", "#0EA5E9"], ["m2", lang === "fr" ? "Marge op." : "Operating margin", "#F59E0B"], ["m3", lang === "fr" ? "Marge nette" : "Net margin", "#10B981"]],
+        bars: [["a", tx("Revenue", "Chiffre d'affaires"), "#C7C2F7"], ["b", tx("Operating income", "Résultat opérationnel"), "#3D6FB0"], ["c", tx("Net income", "Résultat net"), "#1B3F72"]],
+        lines: [["m1", tx("Gross margin", "Marge brute"), "#0EA5E9"], ["m2", tx("Operating margin", "Marge op."), "#F59E0B"], ["m3", tx("Net margin", "Marge nette"), "#10B981"]],
       };
     }
     if (tab === "balance") {
       return {
         data: chronological.map((r) => ({ p: r.calendarYear, a: r.totalAssets, b: r.totalLiabilities, c: r.totalStockholdersEquity, m1: pct(r.totalDebt, r.totalStockholdersEquity) })),
-        bars: [["a", lang === "fr" ? "Actif" : "Assets", "#C7C2F7"], ["b", lang === "fr" ? "Passif" : "Liabilities", "#F59E0B"], ["c", lang === "fr" ? "Capitaux propres" : "Equity", "#1B3F72"]],
-        lines: [["m1", lang === "fr" ? "Dette / capitaux propres" : "Debt / equity", "#E11D48"]],
+        bars: [["a", tx("Assets", "Actif"), "#C7C2F7"], ["b", tx("Liabilities", "Passif"), "#F59E0B"], ["c", tx("Equity", "Capitaux propres"), "#1B3F72"]],
+        lines: [["m1", tx("Debt / equity", "Dette / capitaux propres"), "#E11D48"]],
       };
     }
     return {
       data: chronological.map((r) => ({ p: r.calendarYear, a: r.operatingCashFlow, b: isNum(r.capitalExpenditure) ? r.capitalExpenditure : null, c: r.freeCashFlow, m1: pct(r.freeCashFlow, sameRow(income, r.calendarYear)?.revenue) })),
-      bars: [["a", lang === "fr" ? "Flux d'exploitation" : "Operating cash flow", "#C7C2F7"], ["b", "Capex", "#F59E0B"], ["c", lang === "fr" ? "Flux disponible (FCF)" : "Free cash flow", "#1B3F72"]],
-      lines: [["m1", lang === "fr" ? "Marge de FCF" : "FCF margin", "#10B981"]],
+      bars: [["a", tx("Operating cash flow", "Flux d'exploitation"), "#C7C2F7"], ["b", "Capex", "#F59E0B"], ["c", tx("Free cash flow", "Flux disponible (FCF)"), "#1B3F72"]],
+      lines: [["m1", tx("FCF margin", "Marge de FCF"), "#10B981"]],
     };
   }, [tab, chronological, income, lang]);
 
   const exportCsv = () => {
     const header = [t.item, ...periods].join(",");
-    const rows = visibleLines.map((l) => [`"${l.label[lang]}"`, ...periods.map((p) => {
+    const rows = visibleLines.map((l) => [`"${pickLang(l.label, lang)}"`, ...periods.map((p) => {
       const v = valueOf(l, source.find((r) => r.calendarYear === p));
       return isNum(v) ? String(v) : "";
     })].join(","));
@@ -249,7 +250,7 @@ export function FinancialStatements({ symbol, income, balance, cashFlow, period,
               const g = isNum(v) && isNum(pv) && pv !== 0 ? ((v - pv) / Math.abs(pv)) * 100 : null;
               return (
                 <div key={l.key} className="px-6 py-5">
-                  <div className="text-sm text-text-3">{l.label[lang]}</div>
+                  <div className="text-sm text-text-3">{pickLang(l.label, lang)}</div>
                   <div className="mt-1 text-2xl font-semibold text-text tabular-nums">{l.perShare ? (isNum(v) ? v.toFixed(2) : "-") : fmtAmount(v)}</div>
                   <div className={cn("mt-0.5 text-sm font-medium tabular-nums", !isNum(g) ? "text-text-4" : g >= 0 ? "text-emerald-600" : "text-rose-600")}>
                     {isNum(g) ? `${g >= 0 ? "▲" : "▼"} ${Math.abs(g).toFixed(1)}%` : "-"} <span className="text-text-4 font-normal">{t.yoy}</span>
@@ -301,7 +302,7 @@ export function FinancialStatements({ symbol, income, balance, cashFlow, period,
                   return (
                     <tr key={l.key} className={cn("border-b border-border/70 hover:bg-surface-2/40", l.total && "bg-surface-2/30")}>
                       <td className={cn("px-6 py-2.5 whitespace-nowrap sticky left-0 bg-white", l.total ? "font-semibold text-text" : l.ratio ? "italic text-text-3" : "text-text-2", l.indent && "pl-10")}>
-                        {l.label[lang]}
+                        {pickLang(l.label, lang)}
                       </td>
                       {vals.map((v, idx) => {
                         const prev = vals[idx + 1];

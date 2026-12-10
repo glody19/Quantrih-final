@@ -5,6 +5,7 @@ import { addPdfUsage, readPdfUsage, type PlanId, type PlanLimits } from "../../l
 import { buildReportPdf, reportFileName, type Branding } from "../../lib/reportPdf";
 import { CARD, SERIES, pct, resizeImage, type PortfolioRow } from "./shared";
 
+import { pickLang } from "../../i18n";
 const L = {
   fr: {
     firm: "Votre cabinet", firmLead: "Ces informations apparaissent sur la couverture et en tête de chaque page.", client: "Ce rapport", clientLead: "À adapter pour chaque client.",
@@ -51,7 +52,7 @@ export function ReportStudio({
   onSaveBranding: (b: Branding) => Promise<void>;
   onUpgrade: () => void;
 }) {
-  const l = L[language];
+  const l = pickLang(L, language);
   const [b, setB] = useState<Branding>(branding);
   useEffect(() => setB(branding), [branding]);
   const [sel, setSel] = useState<string[]>([]);

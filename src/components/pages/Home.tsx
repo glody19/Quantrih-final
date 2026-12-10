@@ -13,6 +13,7 @@ import { FiberBackground } from "../home/FiberBackground";
 import { LazyPortfolios } from "./LazyPortfolios";
 import { RelativeCompare } from "../home/RelativeCompare";
 
+import { tx, pickLang } from "../../i18n";
 // ───────────────────────────── backgrounds (hybrid by section) ─────────────────────────────
 // Dark gradient with a fine white grid
 const DARK_GRID: React.CSSProperties = {
@@ -283,31 +284,21 @@ export function Home({ onGoPage }: { onGoPage: (id: string) => void }) {
             tabletMp4="/media/demo-tablet.mp4"
             tabletWebm="/media/demo-tablet.webm"
             tabletPoster="/media/demo-tablet-poster.jpg"
-            desktopAlt={fr ? "Démonstration : lancement d'un backtest Quantrih et lecture des résultats" : "Demo: running a Quantrih backtest and reading the results"}
+            desktopAlt={tx("Demo: running a Quantrih backtest and reading the results", "Démonstration : lancement d'un backtest Quantrih et lecture des résultats")}
           />
           <div>
             {/* Why backtest: a cascade of short reasons, in the platform's own financial terms */}
             <motion.h2 initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}
               className="text-[30px] md:text-[38px] leading-[1.1] font-semibold tracking-tight text-slate-950">
-              {fr ? "Ce que le backtest mesure avant d'investir" : "What a backtest measures before you invest"}
+              {tx("What a backtest measures before you invest", "Ce que le backtest mesure avant d'investir")}
             </motion.h2>
             <motion.p initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.3 }}
               className="mt-3 text-[17px] md:text-[18px] leading-snug text-slate-900">
-              {fr ? "Votre allocation rejouée sur des décennies de données de marché réelles." : "Your allocation replayed on decades of real market data."}
+              {tx("Your allocation replayed on decades of real market data.", "Votre allocation rejouée sur des décennies de données de marché réelles.")}
             </motion.p>
             <motion.ul className="mt-6 grid gap-3.5" initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }}
               variants={{ hidden: {}, show: { transition: { staggerChildren: 0.22, delayChildren: 0.6 } } }}>
-              {(fr
-                ? [
-                    ["Drawdown maximal", "\u221250\u00a0% pour un portefeuille 100\u00a0% actions en 2008"],
-                    ["Durée de récupération", "plus de 4\u00a0ans sous l'eau après 2008"],
-                    ["Corrélations en régime de stress", "2022\u00a0: actions et obligations en baisse simultanée"],
-                    ["Risque de séquence", "l'ordre des rendements pèse sur les apports et les retraits"],
-                    ["Rééquilibrage et frais", "1\u00a0% de frais annuels\u00a0: \u221226\u00a0% de capital sur 30\u00a0ans"],
-                    ["Bêta et alpha", "exposition au marché contre valeur ajoutée de l'allocation"],
-                    ["Surajustement", "validation sur plusieurs cycles et par Monte Carlo"],
-                  ]
-                : [
+              {(pickLang({ en: [
                     ["Maximum drawdown", "\u221250% for an all-equity portfolio in 2008"],
                     ["Recovery time", "over 4 years under water after 2008"],
                     ["Correlations under stress", "2022: equities and bonds down together"],
@@ -315,7 +306,15 @@ export function Home({ onGoPage }: { onGoPage: (id: string) => void }) {
                     ["Rebalancing and fees", "1% a year in fees: \u221226% of capital over 30 years"],
                     ["Beta and alpha", "market exposure versus what the allocation adds"],
                     ["Overfitting", "validated across several cycles and with Monte Carlo"],
-                  ]
+                  ], fr: [
+                    ["Drawdown maximal", "\u221250\u00a0% pour un portefeuille 100\u00a0% actions en 2008"],
+                    ["Durée de récupération", "plus de 4\u00a0ans sous l'eau après 2008"],
+                    ["Corrélations en régime de stress", "2022\u00a0: actions et obligations en baisse simultanée"],
+                    ["Risque de séquence", "l'ordre des rendements pèse sur les apports et les retraits"],
+                    ["Rééquilibrage et frais", "1\u00a0% de frais annuels\u00a0: \u221226\u00a0% de capital sur 30\u00a0ans"],
+                    ["Bêta et alpha", "exposition au marché contre valeur ajoutée de l'allocation"],
+                    ["Surajustement", "validation sur plusieurs cycles et par Monte Carlo"],
+                  ] })
               ).map(([h, d]) => (
                 <motion.li key={h} className="flex items-start gap-3"
                   variants={{ hidden: { opacity: 0, x: 40 }, show: { opacity: 1, x: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } } }}>
@@ -324,7 +323,7 @@ export function Home({ onGoPage }: { onGoPage: (id: string) => void }) {
                     <Check size={13} strokeWidth={3} />
                   </motion.span>
                   <span className="text-[16px] md:text-[17px] leading-snug text-slate-950">
-                    <b className="font-bold">{h}{fr ? "\u00a0:" : ":"}</b> <span className="text-slate-900">{d}</span>
+                    <b className="font-bold">{h}{tx(":", " :")}</b> <span className="text-slate-900">{d}</span>
                   </span>
                 </motion.li>
               ))}
@@ -373,27 +372,27 @@ export function Home({ onGoPage }: { onGoPage: (id: string) => void }) {
                 className={`relative px-5 h-10 rounded-full text-sm font-semibold transition-colors ${region === r ? "text-white" : "text-text-2 hover:text-text"}`}
               >
                 {region === r && <motion.span layoutId="regionPill" className="absolute inset-0 rounded-full bg-pv-blue" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
-                <span className="relative">{r === "us" ? (fr ? "États-Unis (USD)" : "United States (USD)") : (fr ? "Europe (UCITS, EUR)" : "Europe (UCITS, EUR)")}</span>
+                <span className="relative">{r === "us" ? (tx("United States (USD)", "États-Unis (USD)")) : (fr ? "Europe (UCITS, EUR)" : "Europe (UCITS, EUR)")}</span>
               </button>
             ))}
           </div>
         </div>
         <div key={region} className="max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-12 grid grid-cols-1 xl:grid-cols-2 gap-8">
           <PerformanceHeatmap
-            title={fr ? "Performance des classes d'actifs" : "Asset Class Performance"}
-            firstCol={fr ? "Classe d'actifs" : "Asset Class"}
-            rows={assetRows.map((r) => ({ symbol: r.symbol, label: fr ? r.fr : r.label }))}
+            title={tx("Asset Class Performance", "Performance des classes d'actifs")}
+            firstCol={tx("Asset Class", "Classe d'actifs")}
+            rows={assetRows.map((r) => ({ symbol: r.symbol, label: pickLang({ en: r.label, fr: r.fr }) }))}
             perf={perf}
-            note={fr ? "Rendement total (dividendes réinvestis). 3Y et 5Y annualisés." : "Total return (dividends reinvested). 3Y and 5Y annualized."}
+            note={tx("Total return (dividends reinvested). 3Y and 5Y annualized.", "Rendement total (dividendes réinvestis). 3Y et 5Y annualisés.")}
           />
           <PerformanceHeatmap
-            title={fr ? "Performance des secteurs" : "Sector Performance"}
-            firstCol={fr ? "Secteur" : "Sector"}
-            rows={sectorRows.map((r) => ({ symbol: r.symbol, label: fr ? r.fr : r.label }))}
+            title={tx("Sector Performance", "Performance des secteurs")}
+            firstCol={tx("Sector", "Secteur")}
+            rows={sectorRows.map((r) => ({ symbol: r.symbol, label: pickLang({ en: r.label, fr: r.fr }) }))}
             perf={perf}
             note={region === "eu"
-              ? (fr ? "Secteurs du STOXX Europe 600 (ETF iShares, Xetra). 3Y et 5Y annualisés." : "STOXX Europe 600 sectors (iShares ETFs, Xetra). 3Y and 5Y annualized.")
-              : (fr ? "Secteurs du S&P 500 (ETF Select Sector SPDR). 3Y et 5Y annualisés." : "S&P 500 sectors (Select Sector SPDR ETFs). 3Y and 5Y annualized.")}
+              ? (tx("STOXX Europe 600 sectors (iShares ETFs, Xetra). 3Y and 5Y annualized.", "Secteurs du STOXX Europe 600 (ETF iShares, Xetra). 3Y et 5Y annualisés."))
+              : (tx("S&P 500 sectors (Select Sector SPDR ETFs). 3Y and 5Y annualized.", "Secteurs du S&P 500 (ETF Select Sector SPDR). 3Y et 5Y annualisés."))}
           />
         </div>
       </ZoomSection>
@@ -405,15 +404,15 @@ export function Home({ onGoPage }: { onGoPage: (id: string) => void }) {
         <div className="max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-12 grid xl:grid-cols-2 gap-x-8 gap-y-4">
           <div className="min-w-0 order-1">
             <ColumnTitle
-              text={fr ? "Les 10 meilleurs ETF sur 12 mois" : "Best 10 ETF returns · last 12 months"}
-              sub={fr ? "Rendement total en USD, classement sur 1 an glissant." : "Total return in USD, ranked on trailing 1-year."}
+              text={tx("Best 10 ETF returns · last 12 months", "Les 10 meilleurs ETF sur 12 mois")}
+              sub={tx("Total return in USD, ranked on trailing 1-year.", "Rendement total en USD, classement sur 1 an glissant.")}
             />
           </div>
           <div className="min-w-0 order-2 xl:order-3"><TopEtfs fr={fr} /></div>
           <div className="min-w-0 order-3 xl:order-2 mt-8 xl:mt-0">
             <ColumnTitle
               text="Lazy portfolios"
-              sub={fr ? "Dix allocations de référence, rééquilibrage mensuel." : "Ten reference allocations, rebalanced monthly."}
+              sub={tx("Ten reference allocations, rebalanced monthly.", "Dix allocations de référence, rééquilibrage mensuel.")}
             />
           </div>
           <div className="min-w-0 order-4"><LazyPortfolios variant="home" bare onNavigate={onGoPage} /></div>
@@ -425,14 +424,14 @@ export function Home({ onGoPage }: { onGoPage: (id: string) => void }) {
         <div className="max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-12 grid xl:grid-cols-[1.45fr_1fr] gap-x-8 gap-y-4">
           <div className="min-w-0 order-1">
             <ColumnTitle
-              text={fr ? "Performance relative comparée" : "Relative Performance Comparison"}
+              text={tx("Relative Performance Comparison", "Performance relative comparée")}
             />
           </div>
           <div className="min-w-0 order-2 xl:order-3"><RelativeCompare fr={fr} onOpen={() => onGoPage("market")} /></div>
           <div className="min-w-0 order-3 xl:order-2 mt-8 xl:mt-0">
             <ColumnTitle
-              text={fr ? "Actualités des introductions en bourse" : "IPO news"}
-              sub={fr ? "Introductions en bourse, dépôts et prix d'offre." : "Listings, filings and pricings."}
+              text={tx("IPO news", "Actualités des introductions en bourse")}
+              sub={tx("Listings, filings and pricings.", "Introductions en bourse, dépôts et prix d'offre.")}
             />
           </div>
           <div className="min-w-0 order-4"><IpoNews fr={fr} stacked /></div>
@@ -442,16 +441,16 @@ export function Home({ onGoPage }: { onGoPage: (id: string) => void }) {
       {/* ── Where to invest and Plans: each on the same three-step navy gradient ── */}
       <ZoomSection style={NAVY_TRIPLE} className="relative w-full pt-20 lg:pt-28 pb-16 overflow-hidden">
         <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-12 mb-6">
-          <SectionTitle dark text={fr ? "Où investir : courtiers et banques" : "Where to invest: brokers and banks"} sub={fr ? "Les courtiers internationaux et les banques qui donnent accès aux marchés." : "The international brokers and the banks that give access to the markets."} />
+          <SectionTitle dark text={tx("Where to invest: brokers and banks", "Où investir : courtiers et banques")} sub={tx("The international brokers and the banks that give access to the markets.", "Les courtiers internationaux et les banques qui donnent accès aux marchés.")} />
           <motion.div className="flex justify-center -mt-4" initial={{ opacity: 0, scale: 0.85 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 200, damping: 16, delay: 1.7 }}>
             <button onClick={() => onGoPage("platforms")} className="px-6 py-3 rounded-full text-sm font-semibold text-[#0C2233] bg-white hover:bg-white/90 inline-flex items-center gap-2">
-              {fr ? "Comparer les plateformes" : "Compare platforms"} <ArrowRight size={15} />
+              {tx("Compare platforms", "Comparer les plateformes")} <ArrowRight size={15} />
             </button>
           </motion.div>
         </div>
-        <p className="text-center text-[12px] font-semibold uppercase tracking-[0.2em] text-[#A9C8EA] mt-4">{fr ? "Courtiers" : "Brokers"}</p>
+        <p className="text-center text-[12px] font-semibold uppercase tracking-[0.2em] text-[#A9C8EA] mt-4">{tx("Brokers", "Courtiers")}</p>
         <PlatformsMarquee fr={fr} kind="brokers" />
-        <p className="text-center text-[12px] font-semibold uppercase tracking-[0.2em] text-[#A9C8EA] mt-8">{fr ? "Banques" : "Banks"}</p>
+        <p className="text-center text-[12px] font-semibold uppercase tracking-[0.2em] text-[#A9C8EA] mt-8">{tx("Banks", "Banques")}</p>
         <PlatformsMarquee fr={fr} kind="banks" reverse />
       </ZoomSection>
 
@@ -459,8 +458,8 @@ export function Home({ onGoPage }: { onGoPage: (id: string) => void }) {
         <div className="max-w-4xl mx-auto text-center">
           <SectionTitle
             dark
-            text={fr ? "Commencez gratuitement, passez à la vitesse supérieure quand vous voulez." : "Start for free, step up whenever you want."}
-            sub={fr ? "Freemium pour découvrir. Premium et Pro pour enregistrer, comparer et présenter vos rapports, Pro avec les états financiers. Sans engagement, annulable à tout moment." : "Freemium to discover. Premium and Pro to save, compare and present your reports, Pro with financial statements. No commitment, cancel at any time."}
+            text={tx("Start for free, step up whenever you want.", "Commencez gratuitement, passez à la vitesse supérieure quand vous voulez.")}
+            sub={tx("Freemium to discover. Premium and Pro to save, compare and present your reports, Pro with financial statements. No commitment, cancel at any time.", "Freemium pour découvrir. Premium et Pro pour enregistrer, comparer et présenter vos rapports, Pro avec les états financiers. Sans engagement, annulable à tout moment.")}
           />
           <motion.button
             whileHover={{ scale: 1.03 }}
@@ -468,10 +467,10 @@ export function Home({ onGoPage }: { onGoPage: (id: string) => void }) {
             onClick={() => onGoPage("pricing")}
             className="px-8 py-3.5 bg-white hover:bg-white/90 text-[#0C2233] rounded-full text-[15px] font-semibold inline-flex items-center gap-2"
           >
-            {fr ? "Voir les formules" : "See the plans"} <ArrowRight size={15} />
+            {tx("See the plans", "Voir les formules")} <ArrowRight size={15} />
           </motion.button>
           <div className="text-sm text-white/60 mt-4">
-            {fr ? "Une question" : "A question"}: <a href="mailto:contact@quantrih.com" className="text-[#A9C8EA] font-semibold underline underline-offset-4">contact@quantrih.com</a>
+            {tx("A question", "Une question")}: <a href="mailto:contact@quantrih.com" className="text-[#A9C8EA] font-semibold underline underline-offset-4">contact@quantrih.com</a>
           </div>
         </div>
       </ZoomSection>

@@ -4,6 +4,7 @@ import { cn } from "../../lib/utils";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { ASSET_CLASS_META, assetClass, assetName, rememberName, type AssetClassKey } from "./assetClass";
 
+import { tx, pickLang } from "../../i18n";
 export interface TickerOption { symbol: string; label: string; group?: string }
 
 export interface TickerInputProps {
@@ -32,7 +33,7 @@ export function ClassChip({ cls, lang }: { cls: AssetClassKey; lang: "en" | "fr"
   const m = ASSET_CLASS_META[cls];
   return (
     <span className="inline-flex items-center text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap" style={{ color: m.color }}>
-      {lang === "fr" ? m.fr : m.en}
+      {pickLang({ en: m.en, fr: m.fr })}
     </span>
   );
 }
@@ -52,7 +53,7 @@ export function TickerInput({ value, onChange, onSelect, placeholder = "Ticker",
   const toSuggestion = (symbol: string, label: string, group?: string): Suggestion => {
     rememberName(symbol, label);
     const cls = assetClass(symbol, label);
-    return { symbol, label: assetName(symbol) || label || symbol, group: group || (lang === "fr" ? ASSET_CLASS_META[cls].fr : ASSET_CLASS_META[cls].en), cls };
+    return { symbol, label: assetName(symbol) || label || symbol, group: group || (pickLang({ en: ASSET_CLASS_META[cls].en, fr: ASSET_CLASS_META[cls].fr })), cls };
   };
 
   // Suggestions: the fixed list when one is given, otherwise popular tickers or the server search
@@ -162,7 +163,7 @@ export function TickerInput({ value, onChange, onSelect, placeholder = "Ticker",
           style={{ left: pos.left, width: pos.width, ...(pos.up ? { bottom: window.innerHeight - pos.top } : { top: pos.top }) }}
         >
           <div className="px-4 pt-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-            {value.trim() && typed.current && !options ? (lang === "fr" ? "Résultats" : "Matching tickers") : (lang === "fr" ? "Actifs proposés" : "Suggested assets")}
+            {value.trim() && typed.current && !options ? (tx("Matching tickers", "Résultats")) : (tx("Suggested assets", "Actifs proposés"))}
           </div>
           <div className="max-h-[340px] overflow-y-auto pb-2">
             {Object.entries(groups).map(([group, items]) => (

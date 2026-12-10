@@ -1,5 +1,6 @@
 import React from "react";
 
+import { pickLang } from "../../i18n";
 /**
  * Trading and risk settings shared by every tactical model: how often the model trades, when the
  * order is executed, a trailing stop, leverage and what the strategy is compared with.
@@ -83,7 +84,7 @@ function Field({ label, help, children }: { label: string; help: string; childre
 }
 
 export function StrategyExecutionPanel({ lang, value, onChange, showTopK }: { lang: L; value: ExecutionSettings; onChange: (v: ExecutionSettings) => void; showTopK?: boolean }) {
-  const t = (k: keyof typeof T) => T[k][lang];
+  const t = (k: keyof typeof T) => pickLang(T[k], lang);
   const set = <K extends keyof ExecutionSettings>(k: K, v: ExecutionSettings[K]) => onChange({ ...value, [k]: v });
   return (
     <div className="mt-8 border-t border-border pt-8">

@@ -7,6 +7,7 @@ import { useTranslation } from "../../contexts/LanguageContext";
 import { usePlan, PLAN_PRICES, type PlanId } from "../../lib/plans";
 import { billingErrorMessage, openBillingPortal, startCheckout, syncSubscription } from "../../lib/billing";
 
+import { tx, pickLang, intlLocale } from "../../i18n";
 // Sober page: white background, black text, one dark accent for the recommended plan.
 
 type Cell = boolean | string;
@@ -179,7 +180,7 @@ const ORDER: PlanId[] = ["free", "premium", "pro"];
 export function Pricing({ onNavigate }: { onNavigate: (page: string) => void }) {
   const { language } = useTranslation();
   const lang: "fr" | "en" = language === "fr" ? "fr" : "en";
-  const t = T[lang];
+  const t = pickLang(T, lang);
   const { plan, signedIn, subscription, loading } = usePlan();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -188,7 +189,7 @@ export function Pricing({ onNavigate }: { onNavigate: (page: string) => void }) 
   const [banner, setBanner] = useState<{ ok: boolean; text: string } | null>(null);
   const paying = signedIn && subscription.plan !== "free";
   const [open, setOpen] = useState<number | null>(0);
-  const fmt = (v: number) => new Intl.NumberFormat(lang === "fr" ? "fr-BE" : "en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: v % 1 ? 2 : 0 }).format(v);
+  const fmt = (v: number) => new Intl.NumberFormat(intlLocale(), { style: "currency", currency: "EUR", maximumFractionDigits: v % 1 ? 2 : 0 }).format(v);
 
   const cta = async (id: PlanId) => {
     if (id === "free") { onNavigate(signedIn ? "profile" : "auth"); return; }
@@ -363,12 +364,12 @@ export function Pricing({ onNavigate }: { onNavigate: (page: string) => void }) 
           <div className="relative mx-auto w-full max-w-[420px]">
             <div className="relative rounded-xl bg-white ring-1 ring-slate-200 shadow-xl overflow-hidden rotate-[-2deg]">
               <div className="h-36 bg-slate-900 p-5 relative">
-                <div className="w-24 h-9 rounded-md bg-white flex items-center justify-center text-[11px] font-bold text-slate-900 tracking-wider">{lang === "fr" ? "VOTRE LOGO" : "YOUR LOGO"}</div>
-                <p className="mt-4 text-white font-semibold text-lg leading-tight">{lang === "fr" ? "Rapport d'analyse de portefeuille" : "Portfolio analysis report"}</p>
+                <div className="w-24 h-9 rounded-md bg-white flex items-center justify-center text-[11px] font-bold text-slate-900 tracking-wider">{tx("YOUR LOGO", "VOTRE LOGO")}</div>
+                <p className="mt-4 text-white font-semibold text-lg leading-tight">{tx("Portfolio analysis report", "Rapport d'analyse de portefeuille")}</p>
               </div>
               <div className="p-5 space-y-3">
-                <div><p className="text-[9px] uppercase tracking-wider text-slate-400">{lang === "fr" ? "Préparé pour" : "Prepared for"}</p><p className="text-sm font-semibold text-slate-800">{lang === "fr" ? "Famille Martin" : "Martin family"}</p></div>
-                <div><p className="text-[9px] uppercase tracking-wider text-slate-400">{lang === "fr" ? "Préparé par" : "Prepared by"}</p><p className="text-sm font-semibold text-slate-800">{lang === "fr" ? "Votre nom, conseiller" : "Your name, advisor"}</p></div>
+                <div><p className="text-[9px] uppercase tracking-wider text-slate-400">{tx("Prepared for", "Préparé pour")}</p><p className="text-sm font-semibold text-slate-800">{tx("Martin family", "Famille Martin")}</p></div>
+                <div><p className="text-[9px] uppercase tracking-wider text-slate-400">{tx("Prepared by", "Préparé par")}</p><p className="text-sm font-semibold text-slate-800">{tx("Your name, advisor", "Votre nom, conseiller")}</p></div>
                 <svg viewBox="0 0 300 80" className="w-full h-20"><polyline fill="none" stroke="#0F172A" strokeWidth="2" points="0,70 30,64 60,66 90,52 120,55 150,40 180,44 210,30 240,26 270,18 300,10" /><polyline fill="none" stroke="#64748B" strokeWidth="2" points="0,70 30,67 60,62 90,60 120,58 150,50 180,52 210,46 240,40 270,38 300,32" /><polyline fill="none" stroke="#CBD5E1" strokeWidth="2" points="0,70 30,68 60,69 90,63 120,66 150,60 180,58 210,57 240,52 270,50 300,48" /></svg>
                 <div className="grid grid-cols-3 gap-2">{["7,8 %", "6,1 %", "4,3 %"].map((v, i) => <div key={v} className="rounded-md bg-slate-50 border-l-2 p-2" style={{ borderColor: ["#0F172A", "#64748B", "#CBD5E1"][i] }}><p className="text-[13px] font-bold text-slate-900">{v}</p><p className="text-[8px] text-slate-400">TCAC</p></div>)}</div>
               </div>

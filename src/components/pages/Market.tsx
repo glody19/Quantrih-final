@@ -28,6 +28,7 @@ import { MarketTickerBar } from '../market/MarketTickerBar';
 import { MarketOverview } from '../market/MarketOverview';
 import { ProGate } from '../market/ProGate';
 
+import { tx, txf, pickLang } from "../../i18n";
 // One accent per lazy portfolio row
 const LAZY_COLORS = ['#1B3F72', '#14B8A6', '#C9A24A', '#E5484D', '#0EA5E9', '#3B6EA8', '#F97316', '#10B981', '#EC4899', '#64748B'];
 
@@ -525,7 +526,7 @@ export function Market() {
   return () => clearTimeout(id);
  }, []);
   const { language } = useTranslation();
-  const currentLabels = labels[language] || labels["en"];
+  const currentLabels = pickLang(labels, language) || labels["en"];
  const isMarketClosedVal = useMemo(() => {
  const now = new Date();
  try {
@@ -1495,8 +1496,8 @@ const isEuropeanMarketOpen = () => {
     <div className="w-full flex-1 flex flex-col min-h-0 bg-white">
  {/* Page title */}
  <div className="w-full max-w-[2400px] mx-auto px-4 md:px-8 xl:px-12 pt-8 pb-2">
- <h1 className="font-serif text-3xl md:text-[2.6rem] leading-tight font-semibold tracking-tight text-text">{language === 'fr' ? 'Marchés' : 'Markets'}</h1>
- <p className="text-base md:text-lg text-text-3 mt-2 max-w-3xl leading-relaxed">{language === 'fr' ? "Cours, analyse financière et états financiers des actions, ETF et indices, à partir de données de marché réelles." : 'Prices, financial analysis and financial statements for stocks, ETFs and indices, from real market data.'}</p>
+ <h1 className="font-serif text-3xl md:text-[2.6rem] leading-tight font-semibold tracking-tight text-text">{tx("Markets", "Marchés")}</h1>
+ <p className="text-base md:text-lg text-text-3 mt-2 max-w-3xl leading-relaxed">{tx("Prices, financial analysis and financial statements for stocks, ETFs and indices, from real market data.", "Cours, analyse financière et états financiers des actions, ETF et indices, à partir de données de marché réelles.")}</p>
  </div>
  {/* Premium Top Navigation Tabs */}
  <div className="w-full bg-white/95 backdrop-blur border-b border-slate-100 sticky top-[84px] lg:top-[69px] z-40 shrink-0">
@@ -1509,7 +1510,7 @@ const isEuropeanMarketOpen = () => {
  : "text-text bg-transparent border-transparent hover:bg-surface-2 hover:text-text")}
  >
  <Activity size={14} className={marketPageUrl === 'stocks' ? "text-bg" : "text-text"} />
- {language === 'fr' ? 'Actions' : 'Equities'}
+ {tx("Equities", "Actions")}
  </button>
  <button 
  onClick={() => setMarketPageUrl('etfs')} 
@@ -1519,14 +1520,12 @@ const isEuropeanMarketOpen = () => {
  : "text-text bg-transparent border-transparent hover:bg-surface-2 hover:text-text")}
  >
  <PieChart size={14} className={marketPageUrl === 'etfs' ? "text-bg" : "text-text"} />
- {language === 'fr' ? 'ETF' : 'ETF Overview'}
+ {tx("ETF Overview", "ETF")}
  </button>
  {marketPageUrl === 'stocks' && (
  <>
  <span className="mx-2 h-5 w-px bg-slate-200 shrink-0" aria-hidden />
- {(language === 'fr'
-  ? [['analysis', 'Analyse'], ['fundamentals', 'Fondamentaux'], ['indices', 'Indices'], ['asset-classes', "Classes d'actifs"], ['themes', 'Thématiques'], ['top-etfs', 'Top 20 ETF'], ['news', 'Actualités'], ['lazy-portfolios', 'Portefeuilles types']]
-  : [['analysis', 'Analysis'], ['fundamentals', 'Fundamentals'], ['indices', 'Indices'], ['asset-classes', 'Asset classes'], ['themes', 'Themes'], ['top-etfs', 'Top 20 ETFs'], ['news', 'News'], ['lazy-portfolios', 'Model portfolios']]
+ {(pickLang({ en: [['analysis', 'Analysis'], ['fundamentals', 'Fundamentals'], ['indices', 'Indices'], ['asset-classes', 'Asset classes'], ['themes', 'Themes'], ['top-etfs', 'Top 20 ETFs'], ['news', 'News'], ['lazy-portfolios', 'Model portfolios']], fr: [['analysis', 'Analyse'], ['fundamentals', 'Fondamentaux'], ['indices', 'Indices'], ['asset-classes', "Classes d'actifs"], ['themes', 'Thématiques'], ['top-etfs', 'Top 20 ETF'], ['news', 'Actualités'], ['lazy-portfolios', 'Portefeuilles types']] })
  ).map(([id, label]) => (
   <a key={id} href={`#${id}`} onClick={(e) => { const el = document.getElementById(id); if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }}
    className="shrink-0 px-3 h-8 inline-flex items-center rounded-full text-[13px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">{label}</a>
@@ -1618,7 +1617,7 @@ const isEuropeanMarketOpen = () => {
  </div>
  <div className="flex flex-col gap-2.5">
  <div className="flex justify-between items-center text-sm font-bold">
- <span className="text-amber-600 text-sm">{language === 'fr' ? 'Matières Premières & Actifs Réels' : language === 'de' ? 'Rohstoffe & Sachwerte' : language === 'nl' ? 'Grondstoffen & Reële Activa' : language === 'es' ? 'Materias Primas y Activos Reales' : 'Commodities & Real Assets'}</span>
+ <span className="text-amber-600 text-sm">{pickLang({ fr: 'Matières Premières & Actifs Réels', de: 'Rohstoffe & Sachwerte', nl: 'Grondstoffen & Reële Activa', es: 'Materias Primas y Activos Reales', en: 'Commodities & Real Assets' })}</span>
  <span className="text-text bg-amber-50 px-2 py-0.5 rounded font-semibold text-sm">{selectedLazyPortfolio.comm}%</span>
  </div>
  <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
@@ -1628,40 +1627,40 @@ const isEuropeanMarketOpen = () => {
  </div>
  
  <div className="mt-12 p-6 bg-blue-50/50 rounded-[2rem] border border-blue-100/50">
- <h4 className="text-sm font-medium text-blue-900 mb-3">{language === 'fr' ? 'Analyse & Aperçu du Portefeuille' : language === 'de' ? 'Portfolio-Analyse & Einblicke' : language === 'nl' ? 'Portfolio-analyse & Inzicht' : language === 'es' ? 'Análisis y Perspectiva de Cartera' : 'Portfolio Analytics & Insight'}</h4>
+ <h4 className="text-sm font-medium text-blue-900 mb-3">{pickLang({ fr: 'Analyse & Aperçu du Portefeuille', de: 'Portfolio-Analyse & Einblicke', nl: 'Portfolio-analyse & Inzicht', es: 'Análisis y Perspectiva de Cartera', en: 'Portfolio Analytics & Insight' })}</h4>
  <p className="text-blue-800/80 text-[13px] leading-relaxed font-medium">
- {language === 'fr' ? 'Cette répartition d\'allocation est spécifiquement modélisée pour atteindre ses performances historiques sans nécessiter d\'ajustements tactiques. La stratégie repose sur un calendrier de rééquilibrage strict et objectif, généralement exécuté chaque année ou semestre, pour garantir que les pondérations ne s\'écartent jamais de l\'allocation cible.' : language === 'de' ? 'Diese Allokationsaufteilung ist speziell darauf ausgelegt, ihre historische Performance zu erzielen, ohne dass taktische Anpassungen erforderlich sind. Die Strategie basiert auf einem strikten, emotionslosen Rebalancing-Zeitplan, der in der Regel jährlich oder halbjährlich durchgeführt wird, um sicherzustellen, dass die Gewichtungen nie zu weit von der Kern-Zielallokation abweichen.' : language === 'nl' ? 'Deze allocatiespreiding is specifiek gemodelleerd om de historische prestaties te behalen zonder dat tactische aanpassingen nodig zijn. De strategie gedijt bij een strikt, emotieloos herbalanceringsschema, meestal jaarlijks of halfjaarlijks uitgevoerd, om ervoor te zorgen dat de wegingen nooit te ver afwijken van de doelallocatie.' : language === 'es' ? 'Esta distribución de asignación está diseñada específicamente para lograr su historial de rendimiento sin requerir ajustes tácticos. La estrategia prospera con un calendario de reequilibrio estricto y objetivo, que generalmente se realiza de forma anual o semestral, para garantizar que las ponderaciones nunca se desvíen demasiado de la asignación objetivo.' : 'This allocation spread is specifically modeled to achieve its stated historical track record without requiring tactical timing adjustments. The strategy thrives on a strict, emotionless rebalancing schedule, typically executed annually or semi-annually, to ensure weightings never drift too far from the target core allocation.'}
+ {pickLang({ fr: 'Cette répartition d\'allocation est spécifiquement modélisée pour atteindre ses performances historiques sans nécessiter d\'ajustements tactiques. La stratégie repose sur un calendrier de rééquilibrage strict et objectif, généralement exécuté chaque année ou semestre, pour garantir que les pondérations ne s\'écartent jamais de l\'allocation cible.', de: 'Diese Allokationsaufteilung ist speziell darauf ausgelegt, ihre historische Performance zu erzielen, ohne dass taktische Anpassungen erforderlich sind. Die Strategie basiert auf einem strikten, emotionslosen Rebalancing-Zeitplan, der in der Regel jährlich oder halbjährlich durchgeführt wird, um sicherzustellen, dass die Gewichtungen nie zu weit von der Kern-Zielallokation abweichen.', nl: 'Deze allocatiespreiding is specifiek gemodelleerd om de historische prestaties te behalen zonder dat tactische aanpassingen nodig zijn. De strategie gedijt bij een strikt, emotieloos herbalanceringsschema, meestal jaarlijks of halfjaarlijks uitgevoerd, om ervoor te zorgen dat de wegingen nooit te ver afwijken van de doelallocatie.', es: 'Esta distribución de asignación está diseñada específicamente para lograr su historial de rendimiento sin requerir ajustes tácticos. La estrategia prospera con un calendario de reequilibrio estricto y objetivo, que generalmente se realiza de forma anual o semestral, para garantizar que las ponderaciones nunca se desvíen demasiado de la asignación objetivo.', en: 'This allocation spread is specifically modeled to achieve its stated historical track record without requiring tactical timing adjustments. The strategy thrives on a strict, emotionless rebalancing schedule, typically executed annually or semi-annually, to ensure weightings never drift too far from the target core allocation.' })}
  </p>
  </div>
  </div>
 
  <div>
  <h3 className="text-xl font-semibold text-text mb-8 flex items-center gap-2">
- <BarChart2 className="text-pv-blue" size={20} /> {language === 'fr' ? 'Rendements Historiques par Horizon' : language === 'de' ? 'Historische Renditen nach Zeithorizont' : language === 'nl' ? 'Historische Rendementen per Horizon' : language === 'es' ? 'Rendimientos Históricos por Horizonte' : 'Historical Horizon Returns'}
+ <BarChart2 className="text-pv-blue" size={20} /> {pickLang({ fr: 'Rendements Historiques par Horizon', de: 'Historische Renditen nach Zeithorizont', nl: 'Historische Rendementen per Horizon', es: 'Rendimientos Históricos por Horizonte', en: 'Historical Horizon Returns' })}
  </h3>
  <div className="overflow-hidden border border-border/60 rounded-[2rem] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)]">
  <table className="w-full text-left">
  <thead className="bg-[#f8f9fa] border-b border-border/80 text-sm font-semibold text-text ">
  <tr>
- <th className="py-3.5 px-6">{language === 'fr' ? 'Horizon Temporel' : language === 'de' ? 'Zeithorizont' : language === 'nl' ? 'Tijdshorizon' : language === 'es' ? 'Horizonte Temporal' : 'Time Horizon'}</th>
- <th className="py-3.5 px-6 text-right">{language === 'fr' ? 'Rendement Ann.' : language === 'de' ? 'Ann. Rendite' : language === 'nl' ? 'Geann. Rendement' : language === 'es' ? 'Rend. Anual' : 'Ann. Return'}</th>
+ <th className="py-3.5 px-6">{pickLang({ fr: 'Horizon Temporel', de: 'Zeithorizont', nl: 'Tijdshorizon', es: 'Horizonte Temporal', en: 'Time Horizon' })}</th>
+ <th className="py-3.5 px-6 text-right">{pickLang({ fr: 'Rendement Ann.', de: 'Ann. Rendite', nl: 'Geann. Rendement', es: 'Rend. Anual', en: 'Ann. Return' })}</th>
  </tr>
  </thead>
  <tbody className="divide-y divide-border/40 text-[13px] font-medium">
  <tr className="bg-white hover:bg-surface-2 transition-colors">
- <td className="py-3.5 px-6 text-text">{language === 'fr' ? 'Sur 1 An (Glissant)' : language === 'de' ? '1 Jahr rollierend' : language === 'nl' ? '1 Jaar voortschrijdend' : language === 'es' ? '1 Año móvil' : '1 Year Trailing'}</td>
+ <td className="py-3.5 px-6 text-text">{pickLang({ fr: 'Sur 1 An (Glissant)', de: '1 Jahr rollierend', nl: '1 Jaar voortschrijdend', es: '1 Año móvil', en: '1 Year Trailing' })}</td>
  <td className="py-3.5 px-6 text-right font-bold text-text">{selectedLazyPortfolio.y1 != null ? selectedLazyPortfolio.y1.toFixed(2) : "-"}%</td>
  </tr>
  <tr className="bg-surface-2/30 hover:bg-surface-2/80 transition-colors">
- <td className="py-3.5 px-6 text-text">{language === 'fr' ? '5 Ans (Moyen Terme)' : language === 'de' ? '5 Jahre (Mittelfristig)' : language === 'nl' ? '5 Jaar (Middellange Termijn)' : language === 'es' ? '5 Años (Medio Plazo)' : '5 Years (Mid-Term)'}</td>
+ <td className="py-3.5 px-6 text-text">{pickLang({ fr: '5 Ans (Moyen Terme)', de: '5 Jahre (Mittelfristig)', nl: '5 Jaar (Middellange Termijn)', es: '5 Años (Medio Plazo)', en: '5 Years (Mid-Term)' })}</td>
  <td className="py-3.5 px-6 text-right font-bold text-text">{selectedLazyPortfolio.y5 != null ? selectedLazyPortfolio.y5.toFixed(2) : "-"}%</td>
  </tr>
  <tr className="bg-white hover:bg-surface-2 transition-colors">
- <td className="py-3.5 px-6 text-text">{language === 'fr' ? '10 Ans (Cœur)' : language === 'de' ? '10 Jahre (Kern)' : language === 'nl' ? '10 Jaar (Kern)' : language === 'es' ? '10 Años (Núcleo)' : '10 Years (Core)'}</td>
+ <td className="py-3.5 px-6 text-text">{pickLang({ fr: '10 Ans (Cœur)', de: '10 Jahre (Kern)', nl: '10 Jaar (Kern)', es: '10 Años (Núcleo)', en: '10 Years (Core)' })}</td>
  <td className="py-3.5 px-6 text-right font-bold text-text">{selectedLazyPortfolio.y10 != null ? selectedLazyPortfolio.y10.toFixed(2) : "-"}%</td>
  </tr>
  <tr className="bg-emerald-50/30 hover:bg-emerald-50/50 transition-colors border-t border-emerald-100/50">
- <td className="py-4 px-6 font-bold text-emerald-800">{language === 'fr' ? '30 Ans (Conviction Long Terme)' : language === 'de' ? '30 Jahre (Langfristige Überzeugung)' : language === 'nl' ? '30 Jaar (Lange Termijn Overtuiging)' : language === 'es' ? '30 Años (Convicción a Largo Plazo)' : '30 Years (Long Term Conviction)'}</td>
+ <td className="py-4 px-6 font-bold text-emerald-800">{pickLang({ fr: '30 Ans (Conviction Long Terme)', de: '30 Jahre (Langfristige Überzeugung)', nl: '30 Jaar (Lange Termijn Overtuiging)', es: '30 Años (Convicción a Largo Plazo)', en: '30 Years (Long Term Conviction)' })}</td>
  <td className="py-4 px-6 text-right font-semibold text-emerald-600 text-sm">{selectedLazyPortfolio.y30 != null ? selectedLazyPortfolio.y30.toFixed(2) : "-"}%</td>
  </tr>
  </tbody>
@@ -1669,19 +1668,19 @@ const isEuropeanMarketOpen = () => {
  </div>
 
  <div className="mt-10">
- <h4 className="text-sm font-medium text-text mb-5">{language === 'fr' ? 'Considérations de Mise en Œuvre' : language === 'de' ? 'Hinweise zur Umsetzung' : language === 'nl' ? 'Overwegingen bij Implementatie' : language === 'es' ? 'Consideraciones de Implementación' : 'Implementation Considerations'}</h4>
+ <h4 className="text-sm font-medium text-text mb-5">{pickLang({ fr: 'Considérations de Mise en Œuvre', de: 'Hinweise zur Umsetzung', nl: 'Overwegingen bij Implementatie', es: 'Consideraciones de Implementación', en: 'Implementation Considerations' })}</h4>
  <ul className="space-y-4 text-[13px] font-medium text-text">
  <li className="flex gap-4 items-start">
  <div className="w-6 h-6 rounded-full bg-slate-100 text-text flex items-center justify-center shrink-0 mt-0.5"><span className="text-sm font-bold">1</span></div>
- <span className="pt-0.5">{language === 'fr' ? 'Privilégiez les ETF ou fonds indiciels à très bas coût de fournisseurs comme Vanguard, State Street ou iShares pour minimiser l\'impact des frais sur plusieurs décennies.' : language === 'de' ? 'Bevorzugen Sie extrem kostengünstige Index-ETFs oder Investmentfonds von Anbietern wie Vanguard, State Street oder iShares, um den Gebühreneffekt über Jahrzehnte hinweg zu minimieren.' : language === 'nl' ? 'Geef de voorkeur aan ultra-goedkope index-ETF\'s of beleggingsfondsen van aanbieders zoals Vanguard, State Street of iShares om de invloed van vergoedingen over decennia te minimaliseren.' : language === 'es' ? 'Priorice los ETF indexados o fondos mutuos de muy bajo costo de proveedores como Vanguard, State Street o iShares para minimizar el impacto de las comisiones durante décadas.' : 'Prioritize ultra-low-cost index ETFs or mutual funds from providers like Vanguard, State Street, or iShares to minimize fee drag over decades.'}</span>
+ <span className="pt-0.5">{pickLang({ fr: 'Privilégiez les ETF ou fonds indiciels à très bas coût de fournisseurs comme Vanguard, State Street ou iShares pour minimiser l\'impact des frais sur plusieurs décennies.', de: 'Bevorzugen Sie extrem kostengünstige Index-ETFs oder Investmentfonds von Anbietern wie Vanguard, State Street oder iShares, um den Gebühreneffekt über Jahrzehnte hinweg zu minimieren.', nl: 'Geef de voorkeur aan ultra-goedkope index-ETF\'s of beleggingsfondsen van aanbieders zoals Vanguard, State Street of iShares om de invloed van vergoedingen over decennia te minimaliseren.', es: 'Priorice los ETF indexados o fondos mutuos de muy bajo costo de proveedores como Vanguard, State Street o iShares para minimizar el impacto de las comisiones durante décadas.', en: 'Prioritize ultra-low-cost index ETFs or mutual funds from providers like Vanguard, State Street, or iShares to minimize fee drag over decades.' })}</span>
  </li>
  <li className="flex gap-4 items-start">
  <div className="w-6 h-6 rounded-full bg-slate-100 text-text flex items-center justify-center shrink-0 mt-0.5"><span className="text-sm font-bold">2</span></div>
- <span className="pt-0.5">{language === 'fr' ? `Rééquilibrez strictement une fois par an pour maintenir les allocations cibles (ex. exactement ${selectedLazyPortfolio.stocks}% d'actions). Ne rééquilibrez pas en fonction des fluctuations du marché.` : language === 'de' ? `Führen Sie das Rebalancing strikt einmal pro Jahr durch, um die Zielallokationen beizubehalten (z. B. genau ${selectedLazyPortfolio.stocks}% Aktien). Machen Sie das Rebalancing nicht von Marktschwankungen abhängig.` : language === 'nl' ? `Herbalanceer strikt één keer per jaar om de doelallocaties te behouden (bijv. exact ${selectedLazyPortfolio.stocks}% aandelen). Herbalanceer niet op basis van marktschommelingen.` : language === 'es' ? `Reequilibre estrictamente una vez al año para mantener las asignaciones objetivo (por ejemplo, exactamente el ${selectedLazyPortfolio.stocks}% de acciones). No reequilibre en función de las fluctuaciones del mercado.` : `Rebalance strictly once per year to maintain target allocations (e.g. exactly ${selectedLazyPortfolio.stocks}% equities). Do not rebalance based on market fluctuations.`}</span>
+ <span className="pt-0.5">{pickLang({ fr: `Rééquilibrez strictement une fois par an pour maintenir les allocations cibles (ex. exactement ${selectedLazyPortfolio.stocks}% d'actions). Ne rééquilibrez pas en fonction des fluctuations du marché.`, de: `Führen Sie das Rebalancing strikt einmal pro Jahr durch, um die Zielallokationen beizubehalten (z. B. genau ${selectedLazyPortfolio.stocks}% Aktien). Machen Sie das Rebalancing nicht von Marktschwankungen abhängig.`, nl: `Herbalanceer strikt één keer per jaar om de doelallocaties te behouden (bijv. exact ${selectedLazyPortfolio.stocks}% aandelen). Herbalanceer niet op basis van marktschommelingen.`, es: `Reequilibre estrictamente una vez al año para mantener las asignaciones objetivo (por ejemplo, exactamente el ${selectedLazyPortfolio.stocks}% de acciones). No reequilibre en función de las fluctuaciones del mercado.`, en: `Rebalance strictly once per year to maintain target allocations (e.g. exactly ${selectedLazyPortfolio.stocks}% equities). Do not rebalance based on market fluctuations.` })}</span>
  </li>
  <li className="flex gap-4 items-start">
  <div className="w-6 h-6 rounded-full bg-slate-100 text-text flex items-center justify-center shrink-0 mt-0.5"><span className="text-sm font-bold">3</span></div>
- <span className="pt-0.5">{language === 'fr' ? 'Évitez de modifier, de remplacer ou d\'essayer d\'anticiper le marché en fonction de l\'actualité macroéconomique à court terme. La force de cette stratégie réside dans sa cohérence absolue dans le temps.' : language === 'de' ? 'Vermeiden Sie es, die Strategie basierend auf kurzfristigen makroökonomischen Nachrichten anzupassen, zu ersetzen oder den Markt zu timen. Die Stärke dieser Strategie liegt in ihrer absoluten Beständigkeit im Laufe der Zeit.' : language === 'nl' ? 'Vermijd aanpassingen, vervangingen of het timen van de markt op basis van macro-economisch nieuws op de korte termijn. De kracht van deze strategie is de absolute consistentie in de loop van de tijd.' : language === 'es' ? 'Evite realizar ajustes, sustituciones o intentar anticiparse al mercado basándose en noticias macroeconómicas a corto plazo. El poder de esta estrategia radica en su coherencia absoluta a lo largo del tiempo.' : 'Avoid tweaking, substituting, or timing the market based on short-term macroeconomic news. The power of this strategy is its absolute consistency over time.'}</span>
+ <span className="pt-0.5">{pickLang({ fr: 'Évitez de modifier, de remplacer ou d\'essayer d\'anticiper le marché en fonction de l\'actualité macroéconomique à court terme. La force de cette stratégie réside dans sa cohérence absolue dans le temps.', de: 'Vermeiden Sie es, die Strategie basierend auf kurzfristigen makroökonomischen Nachrichten anzupassen, zu ersetzen oder den Markt zu timen. Die Stärke dieser Strategie liegt in ihrer absoluten Beständigkeit im Laufe der Zeit.', nl: 'Vermijd aanpassingen, vervangingen of het timen van de markt op basis van macro-economisch nieuws op de korte termijn. De kracht van deze strategie is de absolute consistentie in de loop van de tijd.', es: 'Evite realizar ajustes, sustituciones o intentar anticiparse al mercado basándose en noticias macroeconómicas a corto plazo. El poder de esta estrategia radica en su coherencia absoluta a lo largo del tiempo.', en: 'Avoid tweaking, substituting, or timing the market based on short-term macroeconomic news. The power of this strategy is its absolute consistency over time.' })}</span>
  </li>
  </ul>
  </div>
@@ -1747,7 +1746,7 @@ const isEuropeanMarketOpen = () => {
  <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-text mt-1">
  <span className="font-bold text-text bg-surface-2 border border-border px-2 py-0.5 rounded-md">{quote.symbol}</span>
  {quote.quoteType && (
- <span className="text-text-3">{quote.quoteType === 'EQUITY' ? (language === 'fr' ? 'Action' : 'Stock') : quote.quoteType}</span>
+ <span className="text-text-3">{quote.quoteType === 'EQUITY' ? (tx("Stock", "Action")) : quote.quoteType}</span>
  )}
  {profile?.country && (<><span className="px-1">•</span><span className="text-text-3">{profile.country}</span></>)}
  {profile?.sector && (<><span className="px-1">•</span><span className="text-text-3">{profile.sector}</span></>)}
@@ -1851,7 +1850,7 @@ const isEuropeanMarketOpen = () => {
  {/* Full Width Presentation Description */}
  {profile?.description && (
  <div className="w-full">
- <h3 className="text-base font-semibold text-text mb-2">{language === 'fr' ? `Présentation de ${quote.symbol}` : `About ${quote.symbol}`}</h3>
+ <h3 className="text-base font-semibold text-text mb-2">{txf("About {0}", "Présentation de {0}", quote.symbol)}</h3>
  <p className="text-sm text-text font-medium text-justify w-full">
  {profile.description}
  </p>
@@ -1975,7 +1974,7 @@ const isEuropeanMarketOpen = () => {
 </div>
  {/* Market news next to the comparison chart, same frame height */}
  <div id="news" className="scroll-mt-24 xl:col-span-5 bg-surface border border-border rounded-2xl p-4 h-[320px] xl:h-[400px] flex flex-col">
- <h3 className="text-sm font-bold text-text mb-2">{language === 'fr' ? 'Actualités' : 'News'}</h3>
+ <h3 className="text-sm font-bold text-text mb-2">{tx("News", "Actualités")}</h3>
  <ul className="flex-1 overflow-y-auto divide-y divide-border/60 pr-1">
  {(marketNews || []).filter((n: any) => n && (n.headline || n.summary)).slice(0, 12).map((n: any, i: number) => (
  <li key={n.id || i}>
@@ -1985,7 +1984,7 @@ const isEuropeanMarketOpen = () => {
  </a>
  </li>
  ))}
- {!marketNewsLoading && (!marketNews || marketNews.length === 0) && <li className="py-2 text-sm text-text-2">{language === 'fr' ? 'Actualités indisponibles pour le moment.' : 'News unavailable right now.'}</li>}
+ {!marketNewsLoading && (!marketNews || marketNews.length === 0) && <li className="py-2 text-sm text-text-2">{tx("News unavailable right now.", "Actualités indisponibles pour le moment.")}</li>}
  </ul>
  </div>
  </div>
@@ -2140,7 +2139,7 @@ const isEuropeanMarketOpen = () => {
   {/* Scrolling market quotes + exchange hours: only on the Market page, at the bottom */}
   <div className="h-14" aria-hidden />
   <MarketTickerBar
-   label={language === 'fr' ? 'Marchés' : 'Markets'}
+   label={tx("Markets", "Marchés")}
    onSelect={(sym) => { setMarketPageUrl('stocks'); setSearchInput(sym); fetchStockData(sym); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
   />
   </>

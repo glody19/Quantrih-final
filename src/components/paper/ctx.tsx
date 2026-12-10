@@ -2,6 +2,7 @@ import React, { createContext, useContext } from "react";
 import { cn } from "../../lib/utils";
 import type { Account, Quote, Side } from "./engine";
 
+import { tx, intlLocale } from "../../i18n";
 export interface Ctx {
   fr: boolean;
   L: (fr: string, en: string) => string;
@@ -75,7 +76,7 @@ export function Seg<T extends string>({ value, options, onChange, size = "md" }:
 
 export function useFormat() {
   const { fr } = usePaper();
-  const loc = fr ? "fr-BE" : "en-IE";
+  const loc = intlLocale();
   const eur = (v: number, d = 2) => (Number.isFinite(v) ? v : 0).toLocaleString(loc, { style: "currency", currency: "EUR", minimumFractionDigits: d, maximumFractionDigits: d });
   const money = (v: number, ccy: string, d = 2) => {
     const c = ccy === "GBp" ? "GBP" : ccy;
@@ -84,7 +85,7 @@ export function useFormat() {
   };
   const num = (v: number, d = 2) => v.toLocaleString(loc, { minimumFractionDigits: d, maximumFractionDigits: d });
   const px = (v: number) => v.toLocaleString(loc, { minimumFractionDigits: Math.abs(v) < 10 ? 3 : 2, maximumFractionDigits: Math.abs(v) < 10 ? 4 : 2 });
-  const pct = (v: number, d = 2) => `${v > 0 ? "+" : ""}${v.toLocaleString(loc, { minimumFractionDigits: d, maximumFractionDigits: d })} %`.replace(" %", fr ? " %" : "%");
+  const pct = (v: number, d = 2) => `${v > 0 ? "+" : ""}${v.toLocaleString(loc, { minimumFractionDigits: d, maximumFractionDigits: d })} %`.replace(" %", tx("%", " %"));
   const signed = (v: number, d = 2) => `${v > 0 ? "+" : ""}${eur(v, d)}`;
   return { eur, money, num, px, pct, signed, loc };
 }

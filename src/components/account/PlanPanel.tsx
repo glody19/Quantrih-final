@@ -5,6 +5,7 @@ import { PLAN_LIMITS, PLAN_NAMES, PLAN_PRICES, readPdfUsage, setPlanPreview, typ
 import { billingErrorMessage, cancelSubscription, openBillingPortal, resumeSubscription } from "../../lib/billing";
 import { CARD } from "./shared";
 
+import { pickLang, intlLocale } from "../../i18n";
 const L = {
   fr: {
     current: "Votre formule", perMonth: "/ mois", free: "Gratuit", change: "Voir toutes les formules", usage: "Utilisation ce mois-ci",
@@ -35,7 +36,7 @@ const L = {
 };
 
 export function PlanPanel({ plan, subscription, isAdmin, savedCount, uid, language, onPricing }: { plan: PlanId; subscription?: SubscriptionInfo; isAdmin: boolean; savedCount: number; uid?: string; language: "fr" | "en"; onPricing: () => void }) {
-  const l = L[language];
+  const l = pickLang(L, language);
   const lim = PLAN_LIMITS[plan];
   const [pdf, setPdf] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
@@ -43,7 +44,7 @@ export function PlanPanel({ plan, subscription, isAdmin, savedCount, uid, langua
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const sub = subscription;
   const paying = !!sub && sub.plan !== "free";
-  const date = (ms: number | null) => (ms ? new Intl.DateTimeFormat(language === "fr" ? "fr-BE" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(ms)) : "");
+  const date = (ms: number | null) => (ms ? new Intl.DateTimeFormat(intlLocale(), { day: "numeric", month: "long", year: "numeric" }).format(new Date(ms)) : "");
   const run = async (key: string, fn: () => Promise<unknown>, ok?: string) => {
     setBusy(key); setNotice(null);
     try { await fn(); if (ok) setNotice({ ok: true, text: ok }); }

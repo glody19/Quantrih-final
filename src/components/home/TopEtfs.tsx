@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { animate, motion, useInView } from "motion/react";
 import { cn } from "../../lib/utils";
 
+import { tx, txf, pickLang } from "../../i18n";
 // About 90 liquid US-listed ETFs: world, countries, sectors, themes, commodities and bonds. The table keeps the 10 best.
 const TOP_N = 10;
 const UNIVERSE: { s: string; n: string; tag: { en: string; fr: string } }[] = [
@@ -154,7 +155,7 @@ export function TopEtfs({ fr }: { fr: boolean }) {
               <th className="text-left font-medium pb-2">ETF</th>
               {COLS.map(([k, en, frl]) => (
                 <th key={k} className="pb-2 w-[14%] text-center">
-                  <button onClick={() => setSort(k)} className={cn("px-1.5 sm:px-2 py-0.5 rounded-full font-semibold transition-colors text-[11px] sm:text-[13px]", sort === k ? "bg-[#0C2233] text-white" : "hover:text-slate-800")}>{fr ? frl : en}</button>
+                  <button onClick={() => setSort(k)} className={cn("px-1.5 sm:px-2 py-0.5 rounded-full font-semibold transition-colors text-[11px] sm:text-[13px]", sort === k ? "bg-[#0C2233] text-white" : "hover:text-slate-800")}>{tx(en, frl)}</button>
                 </th>
               ))}
             </tr>
@@ -168,7 +169,7 @@ export function TopEtfs({ fr }: { fr: boolean }) {
                     <td className="py-1.5 pr-1 sm:pr-3 leading-tight">
                       <b className="font-mono sm:font-sans font-semibold text-slate-900"><span className="sm:hidden">{i + 1}. </span><span className="hidden sm:inline">{r.n}</span><span className="sm:hidden">{r.s}</span></b>
                       <span className="hidden sm:inline ml-2 font-mono text-xs text-slate-500">{r.s}</span>
-                      <span className="block text-[11px] sm:text-xs text-[#1B3F72]">{fr ? r.tag.fr : r.tag.en}</span>
+                      <span className="block text-[11px] sm:text-xs text-[#1B3F72]">{pickLang({ en: r.tag.en, fr: r.tag.fr })}</span>
                     </td>
                     {COLS.map(([k], col) => {
                       const v = perf[r.s]?.[k];
@@ -202,9 +203,7 @@ export function TopEtfs({ fr }: { fr: boolean }) {
         </table>
       </div>
       <p className="mt-3 text-[12px] text-slate-500">
-        {fr
-          ? `Classement parmi ${UNIVERSE.length} ETF cotés aux États-Unis. Rendement total en USD, dividendes réinvestis ; 3 et 5 ans annualisés. Les performances passées ne préjugent pas des performances futures.`
-          : `Ranked among ${UNIVERSE.length} US-listed ETFs. Total return in USD, dividends reinvested; 3Y and 5Y annualised. Past performance does not predict future returns.`}
+        {txf("Ranked among {0} US-listed ETFs. Total return in USD, dividends reinvested; 3Y and 5Y annualised. Past performance does not predict future returns.", "Classement parmi {0} ETF cotés aux États-Unis. Rendement total en USD, dividendes réinvestis ; 3 et 5 ans annualisés. Les performances passées ne préjugent pas des performances futures.", UNIVERSE.length)}
       </p>
     </div>
   );

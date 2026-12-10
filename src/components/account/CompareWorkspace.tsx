@@ -5,6 +5,7 @@ import { cn } from "../../lib/utils";
 import type { PlanLimits, PlanId } from "../../lib/plans";
 import { CARD, SERIES, pct, num, isNum, downloadCsv, type PortfolioRow } from "./shared";
 
+import { tx, pickLang, intlLocale } from "../../i18n";
 const L = {
   fr: {
     pick: "Choisissez les portefeuilles à comparer", pickHint: "Cochez des portefeuilles issus de vos analyses enregistrées.", max: "maximum avec votre formule",
@@ -54,7 +55,7 @@ export function CompareWorkspace({
   onReport: (keys: string[]) => void;
   onUpgrade: () => void;
 }) {
-  const l = L[language];
+  const l = pickLang(L, language);
   const max = limits.compareMax;
   const [sel, setSel] = useState<string[]>([]);
   useEffect(() => {
@@ -66,7 +67,7 @@ export function CompareWorkspace({
   const chosen = sel.map((k) => rows.find((r) => r.key === k)).filter(Boolean) as PortfolioRow[];
   const label = (r: PortfolioRow) => (r.portfolio.name && r.portfolio.name !== r.analysis ? `${r.portfolio.name} · ${r.analysis}` : r.analysis);
   const color = (i: number) => SERIES[i % SERIES.length];
-  const locale = language === "fr" ? "fr-BE" : "en-GB";
+  const locale = intlLocale();
   const money = (v: any) => (isNum(v) ? new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(v) : "-");
 
   const toggle = (k: string) => setSel((s) => (s.includes(k) ? s.filter((x) => x !== k) : s.length >= max ? s : [...s, k]));
@@ -118,7 +119,7 @@ export function CompareWorkspace({
   ];
 
   const exportCsv = () => {
-    const out: (string | number)[][] = [[language === "fr" ? "Indicateur" : "Metric", ...chosen.map(label)]];
+    const out: (string | number)[][] = [[tx("Metric", "Indicateur"), ...chosen.map(label)]];
     out.push([l.period, ...chosen.map((r) => r.period)]);
     metrics.forEach((m) => out.push([m.k, ...chosen.map((r) => m.get(r) ?? "")]));
     years.forEach((y) => out.push([String(y), ...chosen.map((r) => { const k = (r.portfolio.annualYears || []).indexOf(y); return k >= 0 ? r.portfolio.annualReturns?.[k] ?? "" : ""; })]));

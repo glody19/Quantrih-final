@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { cn } from "../../lib/utils";
 
+import { txf } from "../../i18n";
 type Exchange = { code: string; name: string; tz: string; open: number; close: number; lunch?: [number, number] };
 
 // Regular trading sessions in each exchange's local time, in minutes after midnight. Public holidays are not taken into account.
@@ -54,7 +55,7 @@ export function MarketHours({ dark, fr }: { dark: boolean; fr: boolean }) {
             <span className="leading-tight">
               <span className={cn("block text-[12px] font-semibold", dark ? "text-white" : "text-slate-900")}>{x.name} <span className={cn("tabular-nums font-normal", dark ? "text-slate-400" : "text-slate-500")}>{s.time}</span></span>
               <span className={cn("block text-[11px] tabular-nums", s.open ? "text-emerald-600" : dark ? "text-slate-500" : "text-slate-500")}>
-                {s.open ? (fr ? `Ouvert, ferme dans ${s.left}` : `Open, closes in ${s.left}`) : s.lunch ? (fr ? `Pause, reprise dans ${s.left}` : `Lunch break, resumes in ${s.left}`) : (fr ? `Fermé, ouvre dans ${s.left}` : `Closed, opens in ${s.left}`)}
+                {s.open ? (txf("Open, closes in {0}", "Ouvert, ferme dans {0}", s.left)) : s.lunch ? (txf("Lunch break, resumes in {0}", "Pause, reprise dans {0}", s.left)) : (txf("Closed, opens in {0}", "Fermé, ouvre dans {0}", s.left))}
               </span>
             </span>
           </div>

@@ -10,6 +10,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../firebase";
 
+import { tx } from "../../i18n";
 interface HeaderProps {
   currentPage: string;
   onPageChange: (p: string) => void;
@@ -75,15 +76,15 @@ export function Header({
     { id: "portfolio-backtest", label: t("home.pages.portfolio_backtest.title") },
     { id: "tactical-allocation", label: t("home.pages.tactical_allocation.title") },
     { id: "montecarlo", label: t("home.pages.montecarlo.title") },
-    { id: "portfolio-optimization", label: language === "fr" ? "Optimisation" : "Optimization" },
+    { id: "portfolio-optimization", label: tx("Optimization", "Optimisation") },
     {
       id: "fmp-group",
       label: t("nav.markets"),
       children: [
         { id: "market", label: t("nav.markets.equity") },
         { id: "etf-overview", label: t("nav.markets.etf") },
-        { id: "market-structure", label: language === "fr" ? "Dark pools et microstructure" : "Dark pools and market structure" },
-        { id: "crypto", label: language === "fr" ? "Blockchain et stablecoins" : "Blockchain and stablecoins" },
+        { id: "market-structure", label: tx("Dark pools and market structure", "Dark pools et microstructure") },
+        { id: "crypto", label: tx("Blockchain and stablecoins", "Blockchain et stablecoins") },
       ],
     },
     { id: "education", label: t("nav.education") },
@@ -91,11 +92,11 @@ export function Header({
       id: "platforms-group",
       label: t("nav.platforms"),
       children: [
-        { id: "platforms", label: language === "fr" ? "Courtiers et banques" : "Brokers and banks" },
-        { id: "virtual-portfolio", label: language === "fr" ? "Trading virtuel" : "Paper trading" },
+        { id: "platforms", label: tx("Brokers and banks", "Courtiers et banques") },
+        { id: "virtual-portfolio", label: tx("Paper trading", "Trading virtuel") },
       ],
     },
-    { id: "pricing", label: language === "fr" ? "Tarifs" : "Pricing" },
+    { id: "pricing", label: tx("Pricing", "Tarifs") },
   ];
 
   // on the home page the bar is transparent over the hero, then turns solid once the page scrolls
@@ -301,7 +302,7 @@ export function Header({
                         className="w-full text-left px-3 py-2.5 text-xs font-semibold text-text hover:text-blue-600 hover:bg-blue-500/10 rounded-xl transition-all duration-200 flex items-center gap-2.5"
                       >
                         <FolderOpen size={15} className="text-blue-500 shrink-0" />
-                        <span>{language === "fr" ? "Mes backtests et rapports" : "My backtests and reports"}</span>
+                        <span>{tx("My backtests and reports", "Mes backtests et rapports")}</span>
                       </button>
 
                       <button
@@ -312,7 +313,7 @@ export function Header({
                         className="w-full text-left px-3 py-2.5 text-xs font-semibold text-text hover:text-blue-600 hover:bg-blue-500/10 rounded-xl transition-all duration-200 flex items-center gap-2.5"
                       >
                         <CreditCard size={15} className="text-amber-500 shrink-0" />
-                        <span>{language === "fr" ? "Abonnement" : "Subscription"}</span>
+                        <span>{tx("Subscription", "Abonnement")}</span>
                       </button>
 
                       <button

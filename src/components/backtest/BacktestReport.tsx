@@ -4,6 +4,7 @@ import {
 } from "recharts";
 import { cn } from "../../lib/utils";
 
+import { pickLang } from "../../i18n";
 /** Minimal shape of a backtest result used by the report (see PortfolioBacktesting). */
 export interface ReportPortfolio {
   id: string;
@@ -109,7 +110,7 @@ function trailing(p: ReportPortfolio, months: number | "ytd" | "full") {
 }
 
 export function BacktestReport({ portfolios, benchmarkId, currency = "USD", language = "en" }: { portfolios: ReportPortfolio[]; benchmarkId?: string; currency?: string; language?: string }) {
-  const t = T[language === "fr" ? "fr" : "en"];
+  const t = pickLang(T);
   const [tab, setTab] = useState<Tab>("summary");
   const [logScale, setLogScale] = useState(false);
   const [ddPortfolio, setDdPortfolio] = useState(0);

@@ -5,6 +5,7 @@ import { cn } from "../../lib/utils";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { CryptoData } from "../crypto/CryptoData";
 
+import { tx, pickLang } from "../../i18n";
 const CARD = "rounded-[1.5rem] bg-white shadow-[0_18px_50px_-36px_rgba(6,18,27,0.35)]";
 const NAVY = { backgroundColor: "#0A1E2D", backgroundImage: "linear-gradient(to right, rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(180deg,#0A1E2D 0%,#14466B 60%,#0A1E2D 100%)", backgroundSize: "56px 56px, 56px 56px, 100% 100%" };
 
@@ -179,7 +180,7 @@ function Chain({ t }: { t: Labels }) {
 export function CryptoMarkets() {
   const { language } = useTranslation();
   const lang: "en" | "fr" = language === "fr" ? "fr" : "en";
-  const t: Labels = T[lang];
+  const t: Labels = pickLang(T, lang);
   const ids = ["settlement", "market", "consensus", "stablecoins", "access", "rules", "myths", "reading"];
   const [open, setOpen] = useState<number | null>(0);
   const [active, setActive] = useState("settlement");
@@ -317,7 +318,7 @@ export function CryptoMarkets() {
               </a>
             ))}
           </div>
-          <p className="mt-6 text-[12px] text-slate-500">{lang === "fr" ? "Contenu à vocation informative. Les crypto-actifs sont très volatils et peuvent perdre toute leur valeur." : "For information only. Crypto assets are highly volatile and can lose all of their value."}</p>
+          <p className="mt-6 text-[12px] text-slate-500">{tx("For information only. Crypto assets are highly volatile and can lose all of their value.", "Contenu à vocation informative. Les crypto-actifs sont très volatils et peuvent perdre toute leur valeur.")}</p>
         </section>
       </div>
     </div>
