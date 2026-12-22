@@ -379,6 +379,12 @@ html.phone-desktop { font-size: 19px; }
 html.phone-desktop body { font-size: 19px; }
 html.phone-desktop header { transform: scale(var(--hdr, 1.5)); transform-origin: top left; width: calc(100% / var(--hdr, 1.5)) !important; }
 html.phone-desktop header.sticky { margin-bottom: calc(84px * (var(--hdr, 1.5) - 1)); } /* room for the enlarged bar on pages where it is in the flow */
+html.phone-desktop header.paper-header { margin-bottom: calc(6.5rem * (var(--hdr, 1.5) - 1)); } /* same, for the taller two-row bar of paper trading */
+html.phone-desktop header .account-label { display: none; } /* the icon is enough: the name would push the language button over the logo */
+/* tool pages: the title margin, the column gap and the padding of the borderless card added up to a hole */
+html.phone-desktop .tool-page .gap-8 > .page-header { margin-bottom: 0; }
+html.phone-desktop .tool-page .page-header + .simulator-view > .bg-surface:first-child,
+html.phone-desktop .tool-page .page-header + .bg-surface { padding-top: 0.5rem; }
 html.phone-desktop header .h-\[calc\(100dvh-84px\)\] { height: calc(100dvh / var(--hdr, 1.5) - 84px); }
 
 /* Home page tables: one typeface everywhere (figures in the same font as the labels, aligned digits) */
