@@ -197,20 +197,20 @@ export function VirtualPortfolio() {
   return (
     <PaperCtx.Provider value={ctx}>
       <div style={(dark ? PALETTE.dark : PALETTE.light) as React.CSSProperties} className="-mt-4 lg:-mt-6 min-h-screen bg-[var(--bg)] text-[var(--text)] transition-colors font-sans font-semibold">
-        {/* ── top bar ── */}
-        <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--panel)]/95 backdrop-blur">
+        {/* ── top bar (the figures need a wide screen; below lg the account cards show them) ── */}
+        <header className="paper-header sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--panel)]/95 backdrop-blur">
           <div className="max-w-[1680px] mx-auto px-3 sm:px-5 h-14 flex items-center gap-4">
             <div className="flex items-baseline gap-2 mr-2 min-w-0">
               <h1 className="text-[17px] !font-extrabold tracking-tight whitespace-nowrap">{L("Trading virtuel", "Paper trading")}</h1>
-              <span className="hidden sm:inline-flex h-5 px-1.5 rounded text-[10.5px] font-extrabold uppercase tracking-wider items-center bg-[var(--chip)] text-[var(--sub)]">{L("Simulation · EUR", "Simulation · EUR")}</span>
+              <span className="hidden sm:inline-flex h-5 px-1.5 whitespace-nowrap rounded text-[10.5px] font-extrabold uppercase tracking-wider items-center bg-[var(--chip)] text-[var(--sub)]">{L("Simulation · EUR", "Simulation · EUR")}</span>
             </div>
-            <div className="hidden md:flex items-center gap-6 ml-auto text-[12.5px]">
+            <div className="hidden lg:flex items-center gap-6 ml-auto text-[12.5px]">
               <span><span className={k.sub}>{L("Valeur totale", "Total value")} </span><b className="tabular-nums text-[14px]">{eur(head.total)}</b></span>
               <span><span className={k.sub}>{L("Espèces", "Cash")} </span><b className="tabular-nums text-[14px]">{eur(head.cash)}</b></span>
               <span><span className={k.sub}>{L("Jour", "Day")} </span><b className={cn("tabular-nums text-[14px]", head.day > 0 ? k.up : head.day < 0 ? k.down : "")}>{head.day > 0 ? "+" : ""}{eur(head.day)}</b></span>
               <span><span className={k.sub}>P&L </span><b className={cn("tabular-nums text-[14px]", head.gain > 0 ? k.up : head.gain < 0 ? k.down : "")}>{head.gain > 0 ? "+" : ""}{eur(head.gain)}</b></span>
             </div>
-            <div className="flex items-center gap-1 ml-auto md:ml-2">
+            <div className="flex items-center gap-1 ml-auto lg:ml-2">
               <button onClick={() => setDark((d) => !d)} className={cn("h-9 w-9 rounded-lg inline-flex items-center justify-center", k.sub, k.hover)} aria-label={dark ? L("Mode clair", "Light mode") : L("Mode sombre", "Dark mode")} title={dark ? L("Mode clair", "Light mode") : L("Mode sombre", "Dark mode")}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
               <button onClick={() => setSettingsOpen(true)} className={cn("h-9 w-9 rounded-lg inline-flex items-center justify-center", k.sub, k.hover)} aria-label={L("Paramètres", "Settings")} title={L("Paramètres", "Settings")}><Settings size={18} /></button>
             </div>

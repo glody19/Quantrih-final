@@ -46,6 +46,7 @@ import { TickerInput } from "../ui/TickerInput";
 import { ASSET_DATA } from "../../constants";
 import { InfoTooltip } from "../ui/InfoTooltip";
 import { CustomSelect } from "../ui/CustomSelect";
+import { AmountInput } from "../ui/AmountInput";
 
 import { tx, pickLang } from "../../i18n";
 ChartJS.register(
@@ -175,9 +176,9 @@ const localLabels: Record<string, Record<string, string>> = {
     initialAmount: "Initial Amount",
     cashflows: "Cashflows",
     none: "None",
-    contributeFixed: "Contribute fixed amount",
-    withdrawFixed: "Withdraw fixed amount periodically",
-    withdrawPct: "Withdraw fixed percentage",
+    contributeFixed: "Fixed contribution",
+    withdrawFixed: "Fixed withdrawal",
+    withdrawPct: "Percentage withdrawal",
     withdrawalPct: "Withdrawal %",
     withdrawalAmount: "Withdrawal Amount",
     inflationAdjusted: "Inflation Adjusted",
@@ -258,9 +259,9 @@ const localLabels: Record<string, Record<string, string>> = {
     initialAmount: "Montant initial",
     cashflows: "Flux de trésorerie",
     none: "Aucun",
-    contributeFixed: "Contribuer un montant fixe",
-    withdrawFixed: "Retirer un montant fixe périodiquement",
-    withdrawPct: "Retirer un pourcentage fixe",
+    contributeFixed: "Versement fixe",
+    withdrawFixed: "Retrait fixe",
+    withdrawPct: "Retrait en pourcentage",
     withdrawalPct: "Pourcentage de retrait",
     withdrawalAmount: "Montant du retrait",
     inflationAdjusted: "Ajusté à l'inflation",
@@ -341,9 +342,9 @@ const localLabels: Record<string, Record<string, string>> = {
     initialAmount: "Anfangskapital",
     cashflows: "Cashflows",
     none: "Keine",
-    contributeFixed: "Festen Betrag beitragen",
-    withdrawFixed: "Regelmäßig festen Betrag entnehmen",
-    withdrawPct: "Regelmäßig festen Prozentsatz entnehmen",
+    contributeFixed: "Feste Einzahlung",
+    withdrawFixed: "Feste Entnahme",
+    withdrawPct: "Prozentuale Entnahme",
     withdrawalPct: "Entnahme %",
     withdrawalAmount: "Entnahmebetrag",
     inflationAdjusted: "Inflationsbereinigt",
@@ -424,9 +425,9 @@ const localLabels: Record<string, Record<string, string>> = {
     initialAmount: "Beginkapitaal",
     cashflows: "Kasstromen",
     none: "Geen",
-    contributeFixed: "Vast bedrag bijdragen",
-    withdrawFixed: "Periodiek een vast bedrag opnemen",
-    withdrawPct: "Periodiek een vast percentage opnemen",
+    contributeFixed: "Vaste inleg",
+    withdrawFixed: "Vaste opname",
+    withdrawPct: "Procentuele opname",
     withdrawalPct: "Opnamepercentage",
     withdrawalAmount: "Opnamebedrag",
     inflationAdjusted: "Gecorrigeerd voor inflatie",
@@ -507,9 +508,9 @@ const localLabels: Record<string, Record<string, string>> = {
     initialAmount: "Monto inicial",
     cashflows: "Flujos de efectivo",
     none: "Ninguno",
-    contributeFixed: "Contribuir cantidad fija",
-    withdrawFixed: "Retirar cantidad fija periódicamente",
-    withdrawPct: "Retirar porcentaje fijo",
+    contributeFixed: "Aportación fija",
+    withdrawFixed: "Retiro fijo",
+    withdrawPct: "Retiro porcentual",
     withdrawalPct: "Porcentaje de retiro",
     withdrawalAmount: "Monto del retiro",
     inflationAdjusted: "Ajustado por inflación",
@@ -1306,10 +1307,10 @@ export function MonteCarlo({ baseCcy }: { baseCcy: string }) {
                     label={currentLabels.initialAmount}
                     tooltip={currentLabels.tooltipInitialAmount}
                   />
-                  <input
-                    type="number"
+                  <AmountInput
+                    ariaLabel={currentLabels.initialAmount}
                     value={initialAmount}
-                    onChange={(e) => setInitialAmount(Number(e.target.value))}
+                    onChange={setInitialAmount}
                     className="w-full bg-surface-2 border border-border rounded-[1.5rem] px-4 py-2.5 text-base font-mono font-bold outline-none focus:border-pv-blue transition-colors"
                   />
                 </div>
@@ -1325,7 +1326,7 @@ export function MonteCarlo({ baseCcy }: { baseCcy: string }) {
                   >
                     <option value="none">{currentLabels.none}</option>
                     <option value="contribute">
-                      {currentLabels.contributeFixed || "Contribute fixed amount"}
+                      {currentLabels.contributeFixed || "Fixed contribution"}
                     </option>
                     <option value="fixed">
                       {currentLabels.withdrawFixed}
@@ -1345,12 +1346,10 @@ export function MonteCarlo({ baseCcy }: { baseCcy: string }) {
                       }
                       tooltip={currentLabels.tooltipWithdrawal}
                     />
-                    <input
-                      type="number"
+                    <AmountInput
+                      ariaLabel={cashflowType === "percentage" ? currentLabels.withdrawalPct : currentLabels.withdrawalAmount}
                       value={cashflowAmount}
-                      onChange={(e) =>
-                        setCashflowAmount(Number(e.target.value))
-                      }
+                      onChange={setCashflowAmount}
                       className="w-full bg-surface-2 border border-border rounded-[1.5rem] px-4 py-2.5 text-base font-mono font-bold outline-none focus:border-pv-blue transition-colors"
                     />
                   </div>

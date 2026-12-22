@@ -32,7 +32,7 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   return (
-    <div className={cn("flex flex-col gap-6 mb-8 text-left", className)}>
+    <div className={cn("page-header flex flex-col gap-6 mb-8 text-left", className)}>
       {(title || description) && (
         <div className="flex flex-col gap-3 pb-6 border-b border-border">
           {badge && <span className="text-xs font-semibold uppercase tracking-[0.14em] text-pv-blue">{badge}</span>}

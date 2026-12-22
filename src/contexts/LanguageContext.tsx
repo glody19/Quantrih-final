@@ -603,7 +603,7 @@ const translations: Partial<Record<Language, Record<string, string>>> = {
     "nav.factors": "Analyse Factorielle",
     "nav.markets": "Marchés",
     "nav.education": "Éducation",
-    "nav.platforms": "Plateformes d'investissement",
+    "nav.platforms": "Plateformes",
     "home.hero.title": "LA PRÉCISION AU POUVOIR",
     "home.hero.title2": "backtest de portefeuille",
     "home.explore_tools": "Explorer les outils",
@@ -1756,10 +1756,14 @@ export function initialLanguage(): Language {
   try {
     const saved = localStorage.getItem("preferred_language");
     if (isLanguage(saved)) return saved;
-    // First visit: follow the browser for the languages that have no English fallback culture.
-    const nav = (navigator.languages?.[0] || navigator.language || "").toLowerCase();
-    if (nav.startsWith("ja")) return "ja";
-    if (nav.startsWith("hi")) return "hi";
+    // First visit: the browser's first preferred language among those the site fully covers.
+    // German, Dutch and Spanish are only partly translated, so they stay a manual choice.
+    const covered: Language[] = ["en", "fr", "ja", "hi"];
+    const preferred = navigator.languages?.length ? navigator.languages : [navigator.language || ""];
+    for (const tag of preferred) {
+      const match = covered.find((l) => l === tag.toLowerCase().split("-")[0]);
+      if (match) return match;
+    }
   } catch (e) {}
   return "en";
 }

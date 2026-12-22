@@ -216,6 +216,7 @@ export function Header({
           <div className="relative z-50">
             <button
               onClick={() => (user ? setUserMenuOpen(!userMenuOpen) : onPageChange("auth"))}
+              aria-label={user ? tx("My account", "Mon compte") : t("header.login")}
               className={cn(
                 "pl-1 pr-2 py-1 h-8 lg:h-10 flex items-center gap-1.5 border border-transparent bg-surface hover:bg-surface-2 transition-all rounded-xl shadow-sm",
                 userMenuOpen && "border-blue-500/50 shadow-[0_0_15px_rgba(37,99,235,0.15)]"
@@ -234,7 +235,7 @@ export function Header({
                   <User size={12} className="lg:w-[14px] lg:h-[14px]" />
                 )}
               </div>
-              <span className="text-[10px] lg:text-[11px] font-bold text-text max-w-[60px] lg:max-w-[100px] truncate hidden sm:block">
+              <span className="account-label text-[10px] lg:text-[11px] font-bold text-text max-w-[60px] lg:max-w-[100px] truncate hidden sm:block">
                 {user ? (firestoreName || user.displayName || user.email?.split("@")[0]) : t("header.login")}
               </span>
               {user && <ChevronDown size={12} className={cn("text-text-3 transition-transform duration-200", userMenuOpen && "rotate-180 text-blue-500")} />}

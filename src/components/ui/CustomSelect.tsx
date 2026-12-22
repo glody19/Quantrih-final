@@ -80,7 +80,7 @@ export const CustomSelect = ({ value, onChange, children, className, disabled }:
         onClick={() => !disabled && setIsOpen(!isOpen)}
         className={`${className} flex items-center justify-between text-left relative z-10 transition-all duration-300 transform hover:scale-[1.01] ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
       >
-        <span className="truncate pr-3 font-medium">{displayLabel}</span>
+        <span className="line-clamp-2 leading-tight pr-3 font-medium">{displayLabel}</span>
         <ChevronDown className={`w-4 h-4 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180 text-pv-blue' : 'text-text-3'}`} />
       </button>
 
