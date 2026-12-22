@@ -1,12 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { watchMonthAnalyses, watchMonthVisits, type MonthVisits } from "../../../services/livePresence";
+import { watchMonthAnalyses, type MonthVisits } from "../../../services/livePresence";
 
 import { tx, txf, intlLocale } from "../../../i18n";
-/** Below these, a monthly figure is not shown yet (early in the month it would look odd). */
-const MIN_VISITS = 100;
-const MIN_ANALYSES = 100;
-const MIN_COUNTRIES = 5;
 
 function Words({ text, delay = 0 }: { text: string; delay?: number }) {
   return (
@@ -68,26 +64,27 @@ function LiveNumber({ value, format }: { value: number; format: (n: number) => s
 
 /** Left column of the live map section: welcome and thanks, the countries that use Quantrih most this month,
  *  the real figures of the month in large type (live), and a link to the upcoming offers. */
-export function WelcomePanel({ fr, liveCountries, regionName, onUpcoming }: {
+export function WelcomePanel({ fr, visits, liveCountries, regionName, onUpcoming }: {
   fr: boolean;
+  /** the month's real visits by country, from Firestore (`null` while loading or refused) */
+  visits: MonthVisits | null;
   /** countries of the visitors connected now, used until the month's figures are available */
   liveCountries: [string, number][];
   regionName: (c: string) => string;
   onUpcoming: () => void;
 }) {
   const [analyses, setAnalyses] = useState<number | null>(null);
-  const [visits, setVisits] = useState<MonthVisits | null>(null);
   useEffect(() => watchMonthAnalyses(setAnalyses), []);
-  useEffect(() => watchMonthVisits(setVisits), []);
   const nf = new Intl.NumberFormat(intlLocale());
   const month = new Intl.DateTimeFormat(intlLocale(), { month: "long" }).format(new Date());
 
   const countries = (visits && visits.byCountry.length ? visits.byCountry : liveCountries).slice(0, 5);
   const top = countries[0]?.[1] ?? 1;
   const stats: { n: number; label: string }[] = [];
-  if (visits && visits.total >= MIN_VISITS) stats.push({ n: visits.total, label: txf("visits in {0}", "visites en {0}", month) });
-  if (visits && visits.byCountry.length >= MIN_COUNTRIES) stats.push({ n: visits.byCountry.length, label: txf("countries in {0}", "pays en {0}", month) });
-  if (analyses != null && analyses >= MIN_ANALYSES) stats.push({ n: analyses, label: txf("analyses run in {0}", "analyses lancées en {0}", month) });
+  // the real figures, shown as they are, however small (no threshold, nothing added)
+  if (visits) stats.push({ n: visits.total, label: txf("visits in {0}", "visites en {0}", month) });
+  if (visits) stats.push({ n: visits.byCountry.length, label: txf("countries in {0}", "pays en {0}", month) });
+  if (analyses != null) stats.push({ n: analyses, label: txf("analyses run in {0}", "analyses lancées en {0}", month) });
 
   return (
     <div>

@@ -33,7 +33,7 @@ export function groupPlaces(visitors: Visitor[]): Place[] {
   return [...m.values()].sort((a, b) => b.count - a.count);
 }
 
-export function AtlasMap({ visitors, fr, regionName }: { visitors: Visitor[]; fr: boolean; regionName: (c: string) => string }) {
+export function AtlasMap({ visitors, fr, regionName, monthCountries = [] }: { visitors: Visitor[]; fr: boolean; regionName: (c: string) => string; monthCountries?: string[] }) {
   const world = useWorld();
 
   const projection = useMemo(() => {
@@ -55,7 +55,7 @@ export function AtlasMap({ visitors, fr, regionName }: { visitors: Visitor[]; fr
   }, [world, path]);
 
   const places = useMemo(() => groupPlaces(visitors), [visitors]);
-  const lit = useMemo(() => visitorCountryIds(visitors.map((v) => v.country)), [visitors]);
+  const lit = useMemo(() => visitorCountryIds([...visitors.map((v) => v.country), ...monthCountries]), [visitors, monthCountries]);
   // US states with a visitor, by name
   const litStates = useMemo(() => new Set(visitors.filter((v) => v.country === "US" && v.region && US_STATES[v.region]).map((v) => US_STATES[v.region!])), [visitors]);
   const hub = projection([HUB.lng, HUB.lat]) ?? [0, 0];

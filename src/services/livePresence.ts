@@ -46,8 +46,19 @@ export function myGeo(): Promise<Geo> {
 
 export const MY_ID = typeof window !== "undefined" ? visitorId() : "";
 
+/**
+ * Only real visits on the live site are counted. A local dev server, a Vercel preview or an automated
+ * browser (screenshots, tests) shares the same Firestore database: on 10 Dec. 2026, 159 page loads from such
+ * a session were counted in 8 minutes, without a country. They must not inflate the public figures.
+ */
+export const COUNTS_HERE =
+  typeof window !== "undefined" &&
+  /^(www\.)?quantrih\.com$/.test(window.location.hostname) &&
+  !(navigator as any).webdriver;
+
 /** Starts the heartbeat for this tab. Returns a stop function. */
 export function startPresence(): () => void {
+  if (!COUNTS_HERE) return () => {};
   let stopped = false;
   let timer: number | undefined;
 
@@ -131,6 +142,7 @@ function monthDoc() {
 
 /** One analysis run (backtest, Monte Carlo, optimisation...): adds 1 to this month's total. */
 export async function countAnalysis(): Promise<void> {
+  if (!COUNTS_HERE) return;
   const ref = monthDoc();
   try {
     await updateDoc(ref, { total: increment(1) });
@@ -159,7 +171,7 @@ export function monthKey(d = new Date()): string {
  */
 let visitCounted = false;
 export async function countVisit(): Promise<void> {
-  if (visitCounted) return;
+  if (visitCounted || !COUNTS_HERE) return;
   visitCounted = true;
   const g = await myGeo();
   const month = monthKey();
@@ -174,7 +186,11 @@ export async function countVisit(): Promise<void> {
 
 export interface MonthVisits { total: number; byCountry: [string, number][] }
 
-/** Real visits this month, by country (most first), live. `null` while unknown or refused. */
+/**
+ * Real visits this month, by country (most first), live. `null` while unknown or refused.
+ * Visits without a country (stats/v-…-XX) are left out of the total: on Vercel every real visitor
+ * gets a country, so these come from test sessions (see COUNTS_HERE).
+ */
 export function watchMonthVisits(onChange: (v: MonthVisits | null) => void): () => void {
   const q = query(collection(db, "stats"), where("month", "==", monthKey()), limit(300));
   return onSnapshot(
@@ -185,8 +201,9 @@ export function watchMonthVisits(onChange: (v: MonthVisits | null) => void): () 
       snap.forEach((d) => {
         const x = d.data() as any;
         const n = typeof x.total === "number" ? x.total : 0;
+        if (!x.country || x.country === "XX") return;
         total += n;
-        if (x.country && x.country !== "XX") by.push([x.country, n]);
+        by.push([x.country, n]);
       });
       by.sort((a, b) => b[1] - a[1]);
       onChange({ total, byCountry: by });
