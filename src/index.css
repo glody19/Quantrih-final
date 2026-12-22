@@ -467,6 +467,8 @@ p.text-lg, p.text-xl, p.text-2xl, p[class*="text-[17px]"], p[class*="text-[18px]
   border-color: #D5DCE5 !important;
   background-color: #F4F6F9 !important;
 }
+/* the selected tab keeps its blue fill: its text is white */
+.tool-page button[class*="rounded-[1.5rem]"].bg-pv-blue { background-color: var(--color-pv-blue) !important; border-color: var(--color-pv-blue) !important; }
 .tool-page :is(input, button, select)[class*="rounded-[1.5rem]"]:focus { border-color: var(--color-pv-blue) !important; }
 /* Weight and total cells of the portfolio tables: same slim pill */
 .tool-page .max-w-\[130px\].mx-auto { box-shadow: none !important; }
